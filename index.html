@@ -12,7 +12,7 @@
             <h1>Board Game Timer</h1>
             <div class="header-controls">
                 <button id="turnOrderBtn" class="settings-btn">🔄 Turn Order</button>
-                <button id="settingsBtn" class="settings-btn">⚙️ Settings</button>
+                <button id="settingsBtn" class="settings-btn">⚙️ Timer Settings</button>
             </div>
         </header>
 
@@ -20,7 +20,13 @@
             <div class="team-bank">
                 <div class="team-bank-label">Team Bank</div>
                 <div id="teamBankTime" class="team-bank-time">00:00</div>
-                <button id="teamBankBtn" class="team-bank-btn">Use Team Bank</button>
+                <div class="team-bank-controls">
+                    <button id="teamBankBtn" class="team-bank-btn">Use Team Bank</button>
+                    <div class="team-bank-adjust">
+                        <button id="teamBankMinusBtn" class="team-bank-adjust-btn">➖</button>
+                        <button id="teamBankPlusBtn" class="team-bank-adjust-btn">➕</button>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -43,15 +49,13 @@
             </div>
             <div class="modal-body">
                 <div class="setting-group">
-                    <label for="playerCount">Number of Players:</label>
-                    <select id="playerCount">
-                        <option value="2">2 Players</option>
-                        <option value="3">3 Players</option>
-                        <option value="4" selected>4 Players</option>
-                        <option value="5">5 Players</option>
-                        <option value="6">6 Players</option>
+                    <label for="gamePreset">Game Preset:</label>
+                    <select id="gamePreset">
+                        <option value="custom">Custom Settings</option>
                     </select>
+                    <div class="preset-description" id="presetDescription">Your own custom timer settings</div>
                 </div>
+
                 
                 <div class="setting-group">
                     <label for="bankTimeMinutes">Bank Time (minutes):</label>

@@ -1,3 +1,31 @@
+<<<<<<< HEAD
+# Multiplayer Board Game Timer
+
+A touch-friendly web-based timer application designed for multiplayer board games. Features individual player timers, turn management, configurable time banks, and team collaboration timers.
+
+## 🎮 Features
+
+- **2-12 Players**: Support for various group sizes with intelligent grid layouts
+- **Per-Turn Timers**: Optional time limits for each turn that switch to bank time when expired
+- **Bank Time Management**: Individual time banks that only count down after per-turn time expires
+- **Team Bank Timer**: Shared time pool for rules clarifications and non-player activities
+- **Turn Order Management**: Drag-and-drop turn order customization with clockwise flow
+- **Color Customization**: 12 beautiful gradient colors inspired by classic board game pieces
+- **Touch Optimized**: Large buttons and responsive design perfect for tablets and touch devices
+- **Visual Feedback**: Clear active player indicators, next player arrows, and timer state displays
+
+## 🚀 Live Demo
+
+Visit the live application: [https://zarozz.github.io/multitimer](https://zarozz.github.io/multitimer)
+
+## 📱 Usage
+
+### Quick Start
+1. Open the application in any modern web browser
+2. Configure your game settings using the ⚙️ Settings button
+3. Customize players and turn order using the 🔄 Turn Order button
+4. Tap the active player's tile to start the timer
+```markdown
 # Multiplayer Board Game Timer
 
 A touch-friendly web-based timer application designed for multiplayer board games. Features individual player timers, turn management, configurable time banks, and team collaboration timers.
@@ -50,7 +78,7 @@ Visit the live application: [https://zarozz.github.io/multitimer](https://zarozz
 ### Local Development
 ```bash
 # Clone the repository
-git clone https://github.com/yourusername/multitimer.git
+git clone https://github.com/zarozz/multitimer.git
 cd multitimer
 
 # Open in your browser
@@ -85,8 +113,7 @@ This repository is configured for automatic GitHub Pages deployment. Follow thes
    - The workflow will automatically deploy on every push to main/master
 
 3. **Access Your Site**:
-   - Your timer will be available at: `https://yourusername.github.io/multitimer`
-   - Replace `yourusername` with your actual GitHub username
+   - Your timer will be available at: `https://zarozz.github.io/multitimer`
 
 ### Manual Deployment
 
@@ -99,7 +126,7 @@ If you prefer manual deployment:
    - Click "Save"
 
 2. **Access Your Site**:
-   - Visit `https://yourusername.github.io/multitimer`
+   - Visit `https://zarozz.github.io/multitimer`
 
 ## 🎯 Perfect For
 
@@ -145,3 +172,6 @@ Perfect timing makes perfect games. Happy gaming! 🎮
 ---
 
 **Built with ❤️ for the board gaming community**
+
+```
+

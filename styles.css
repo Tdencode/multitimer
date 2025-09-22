@@ -111,6 +111,40 @@ body {
     transform: none;
 }
 
+.team-bank-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+}
+
+.team-bank-adjust {
+    display: flex;
+    gap: 8px;
+}
+
+.team-bank-adjust-btn {
+    padding: 8px 12px;
+    font-size: 1.1rem;
+    background: rgba(0, 0, 0, 0.6);
+    border: 2px solid rgba(255, 255, 255, 0.8);
+    border-radius: 6px;
+    color: white;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 600;
+    min-width: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+.team-bank-adjust-btn:hover, .team-bank-adjust-btn:active {
+    background: rgba(255, 255, 255, 0.3);
+    transform: scale(0.98);
+}
+
 .players-container {
     display: grid;
     gap: 25px;
@@ -188,8 +222,8 @@ body {
 }
 
 .player.active {
-    border-color: #FFD700;
-    box-shadow: 0 0 40px rgba(255, 215, 0, 0.8), 0 0 80px rgba(255, 215, 0, 0.4);
+    border-color: var(--active-border-color, #00FFFF);
+    box-shadow: 0 0 40px rgba(var(--active-shadow-color, 0, 255, 255)), 0 0 80px rgba(var(--active-shadow-color-dim, 0, 255, 255));
     transform: scale(1.02);
     animation: activePlayerPulse 2s ease-in-out infinite;
     position: relative;
@@ -202,7 +236,7 @@ body {
     top: -15px;
     left: 50%;
     transform: translateX(-50%);
-    background: #FFD700;
+    background: var(--badge-color, #00FFFF);
     color: #000;
     padding: 8px 16px;
     border-radius: 20px;
@@ -210,20 +244,21 @@ body {
     font-weight: bold;
     animation: activePlayerBadge 2s ease-in-out infinite;
     z-index: 10;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
 }
 
 @keyframes activePlayerPulse {
     0%, 100% {
-        box-shadow: 0 0 40px rgba(255, 215, 0, 0.8), 0 0 80px rgba(255, 215, 0, 0.4);
+        box-shadow: 0 0 40px rgba(var(--active-shadow-color, 0, 255, 255)), 0 0 80px rgba(var(--active-shadow-color-dim, 0, 255, 255));
     }
     50% {
-        box-shadow: 0 0 50px rgba(255, 215, 0, 1), 0 0 100px rgba(255, 215, 0, 0.6);
+        box-shadow: 0 0 50px rgba(var(--active-shadow-color, 0, 255, 255)), 0 0 100px rgba(var(--active-shadow-color-dim, 0, 255, 255));
     }
 }
 
 @keyframes activePlayerBadge {
     0%, 100% {
-        background: #FFD700;
+        background: var(--badge-color, #00FFFF);
         transform: translateX(-50%) scale(1);
     }
     50% {
@@ -243,9 +278,10 @@ body {
     left: -30px;
     transform: translateY(-50%);
     font-size: 2rem;
-    color: #FFD700;
+    color: var(--next-arrow-color, #00FFFF);
     animation: nextPlayerArrow 1.5s ease-in-out infinite;
     z-index: 5;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
 }
 
 @keyframes nextPlayerArrow {
@@ -489,6 +525,17 @@ body {
     height: 20px;
     margin-right: 10px;
     min-height: auto;
+}
+
+.preset-description {
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.8);
+    font-style: italic;
+    margin-top: 5px;
+    padding: 8px 12px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 6px;
+    border-left: 3px solid #FFD700;
 }
 
 .modal-footer {
@@ -859,4 +906,48 @@ body {
     outline: none;
     border-color: #FFD700;
     background: rgba(255, 255, 255, 0.3);
+}
+
+.turn-order-bank-time {
+    font-family: 'Courier New', monospace;
+    font-size: 1rem;
+    color: #FFD700;
+    font-weight: bold;
+    margin-top: 5px;
+}
+
+.turn-order-bank-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin: 0 10px;
+}
+
+.bank-adjust-btn {
+    padding: 6px 8px;
+    font-size: 1rem;
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 5px;
+    color: white;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 600;
+    min-width: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.bank-adjust-btn:hover, .bank-adjust-btn:active {
+    background: rgba(255, 255, 255, 0.3);
+    transform: scale(0.98);
+}
+
+.bank-adjust-btn.bank-minus:hover {
+    background: rgba(255, 107, 107, 0.3);
+}
+
+.bank-adjust-btn.bank-plus:hover {
+    background: rgba(107, 255, 107, 0.3);
 }

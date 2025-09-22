@@ -14,6 +14,185 @@ class BoardGameTimer {
             teamBankMinutes: 10,
             enableTurnTime: true
         };
+
+        // Game presets based on BGG Top 20 with 30% time allocation
+        this.gamePresets = {
+            'custom': {
+                name: 'Custom',
+                description: 'Your own settings'
+            },
+            'brass-birmingham': {
+                name: 'Brass: Birmingham',
+                playerCount: 4,
+                bankTimeMinutes: 7,
+                turnTimeSeconds: 30,
+                teamBankMinutes: 5,
+                enableTurnTime: true,
+                description: '90min • 2-4 players • Heavy strategy'
+            },
+            'pandemic-legacy': {
+                name: 'Pandemic Legacy: Season 1',
+                playerCount: 4,
+                bankTimeMinutes: 5,
+                turnTimeSeconds: 20,
+                teamBankMinutes: 3,
+                enableTurnTime: true,
+                description: '60min • 2-4 players • Cooperative legacy'
+            },
+            'ark-nova': {
+                name: 'Ark Nova',
+                playerCount: 3,
+                bankTimeMinutes: 12,
+                turnTimeSeconds: 45,
+                teamBankMinutes: 8,
+                enableTurnTime: true,
+                description: '120min • 1-4 players • Zoo building'
+            },
+            'gloomhaven': {
+                name: 'Gloomhaven',
+                playerCount: 4,
+                bankTimeMinutes: 9,
+                turnTimeSeconds: 60,
+                teamBankMinutes: 8,
+                enableTurnTime: true,
+                description: '120min • 1-4 players • Tactical RPG'
+            },
+            'dune-imperium': {
+                name: 'Dune: Imperium',
+                playerCount: 4,
+                bankTimeMinutes: 7,
+                turnTimeSeconds: 30,
+                teamBankMinutes: 5,
+                enableTurnTime: true,
+                description: '90min • 1-4 players • Worker placement'
+            },
+            'twilight-imperium': {
+                name: 'Twilight Imperium 4E',
+                playerCount: 6,
+                bankTimeMinutes: 24,
+                turnTimeSeconds: 480,
+                teamBankMinutes: 20,
+                enableTurnTime: true,
+                description: '8hrs • 3-6 players • Epic space opera'
+            },
+            'terraforming-mars': {
+                name: 'Terraforming Mars',
+                playerCount: 4,
+                bankTimeMinutes: 7,
+                turnTimeSeconds: 30,
+                teamBankMinutes: 5,
+                enableTurnTime: true,
+                description: '90min • 1-5 players • Engine building'
+            },
+            'war-of-the-ring': {
+                name: 'War of the Ring 2E',
+                playerCount: 2,
+                bankTimeMinutes: 14,
+                turnTimeSeconds: 90,
+                teamBankMinutes: 10,
+                enableTurnTime: true,
+                description: '3hrs • 2 players • Epic LOTR warfare'
+            },
+            'star-wars-rebellion': {
+                name: 'Star Wars: Rebellion',
+                playerCount: 2,
+                bankTimeMinutes: 14,
+                turnTimeSeconds: 90,
+                teamBankMinutes: 10,
+                enableTurnTime: true,
+                description: '3hrs • 2-4 players • Asymmetric strategy'
+            },
+            'through-the-ages': {
+                name: 'Through the Ages',
+                playerCount: 3,
+                bankTimeMinutes: 12,
+                turnTimeSeconds: 45,
+                teamBankMinutes: 8,
+                enableTurnTime: true,
+                description: '2hrs • 2-4 players • Civilization'
+            },
+            'spirit-island': {
+                name: 'Spirit Island',
+                playerCount: 3,
+                bankTimeMinutes: 9,
+                turnTimeSeconds: 60,
+                teamBankMinutes: 6,
+                enableTurnTime: true,
+                description: '90min • 1-4 players • Cooperative defense'
+            },
+            'great-western-trail': {
+                name: 'Great Western Trail',
+                playerCount: 3,
+                bankTimeMinutes: 8,
+                turnTimeSeconds: 25,
+                teamBankMinutes: 5,
+                enableTurnTime: true,
+                description: '75min • 2-4 players • Deck building'
+            },
+            'wingspan': {
+                name: 'Wingspan',
+                playerCount: 3,
+                bankTimeMinutes: 7,
+                turnTimeSeconds: 30,
+                teamBankMinutes: 5,
+                enableTurnTime: true,
+                description: '70min • 1-5 players • Engine building'
+            },
+            'gaia-project': {
+                name: 'Gaia Project',
+                playerCount: 3,
+                bankTimeMinutes: 10,
+                turnTimeSeconds: 50,
+                teamBankMinutes: 7,
+                enableTurnTime: true,
+                description: '100min • 1-4 players • Terra Mystica successor'
+            },
+            'azul': {
+                name: 'Azul',
+                playerCount: 3,
+                bankTimeMinutes: 3,
+                turnTimeSeconds: 12,
+                teamBankMinutes: 2,
+                enableTurnTime: true,
+                description: '30min • 2-4 players • Tile placement'
+            },
+            '7-wonders-duel': {
+                name: '7 Wonders Duel',
+                playerCount: 2,
+                bankTimeMinutes: 5,
+                turnTimeSeconds: 20,
+                teamBankMinutes: 2,
+                enableTurnTime: true,
+                description: '30min • 2 players • Card drafting'
+            },
+            'the-crew': {
+                name: 'The Crew: Mission Deep Sea',
+                playerCount: 4,
+                bankTimeMinutes: 2,
+                turnTimeSeconds: 10,
+                teamBankMinutes: 1,
+                enableTurnTime: true,
+                description: '20min • 2-5 players • Cooperative tricks'
+            },
+            'ra': {
+                name: 'Ra',
+                playerCount: 4,
+                bankTimeMinutes: 5,
+                turnTimeSeconds: 20,
+                teamBankMinutes: 3,
+                enableTurnTime: true,
+                description: '60min • 3-5 players • Auction'
+            },
+            'crokinole': {
+                name: 'Crokinole',
+                playerCount: 4,
+                bankTimeMinutes: 2,
+                turnTimeSeconds: 15,
+                teamBankMinutes: 2,
+                enableTurnTime: true,
+                description: '30min • 2-4 players • Dexterity'
+            }
+        };
         
         // Common boardgame colors with dynamic gradients
         this.boardgameColors = [
@@ -42,6 +221,7 @@ class BoardGameTimer {
     initializeEventListeners() {
         // Settings modal
         document.getElementById('settingsBtn').addEventListener('click', () => {
+            this.populateGamePresets();
             document.getElementById('settingsModal').style.display = 'block';
         });
         
@@ -52,6 +232,11 @@ class BoardGameTimer {
         document.getElementById('applySettings').addEventListener('click', () => {
             this.applySettings();
             document.getElementById('settingsModal').style.display = 'none';
+        });
+
+        // Game preset selection
+        document.getElementById('gamePreset').addEventListener('change', () => {
+            this.applyGamePreset();
         });
         
         // Turn order modal
@@ -89,6 +274,15 @@ class BoardGameTimer {
         // Team bank button
         document.getElementById('teamBankBtn').addEventListener('click', () => {
             this.toggleTeamBank();
+        });
+
+        // Team bank adjustment buttons
+        document.getElementById('teamBankPlusBtn').addEventListener('click', () => {
+            this.adjustTeamBank(60); // +1 minute
+        });
+
+        document.getElementById('teamBankMinusBtn').addEventListener('click', () => {
+            this.adjustTeamBank(-60); // -1 minute
         });
         
         // Close modal when clicking outside
@@ -152,12 +346,28 @@ class BoardGameTimer {
             
             const playerElement = document.createElement('div');
             playerElement.className = `player ${player.isActive ? 'active' : ''} ${isNextPlayer ? 'next-player' : ''}`;
-            
+
             // Use the gradient from the color data if available, otherwise create one
             const colorData = this.boardgameColors.find(c => c.hex === player.customColor);
             const background = colorData ? colorData.gradient : `linear-gradient(135deg, ${player.customColor}, ${this.darkenColor(player.customColor, 20)})`;
-            
+
             playerElement.style.background = background;
+
+            // Set dynamic border color for active player
+            if (player.isActive) {
+                const lighterColor = this.lightenColor(player.customColor, 40);
+                const darkerColor = this.darkenColor(player.customColor, 30);
+                playerElement.style.setProperty('--active-border-color', lighterColor);
+                playerElement.style.setProperty('--active-shadow-color', `${this.hexToRgb(lighterColor)}, 0.8`);
+                playerElement.style.setProperty('--active-shadow-color-dim', `${this.hexToRgb(lighterColor)}, 0.4`);
+                playerElement.style.setProperty('--badge-color', lighterColor);
+            }
+
+            // Set dynamic arrow color for next player
+            if (isNextPlayer) {
+                const lighterColor = this.lightenColor(player.customColor, 30);
+                playerElement.style.setProperty('--next-arrow-color', lighterColor);
+            }
             // Determine status message
             let statusMessage = 'Waiting';
             if (player.isActive) {
@@ -412,21 +622,89 @@ class BoardGameTimer {
     
     stopTeamBank() {
         this.isUsingTeamBank = false;
-        
+
         document.getElementById('teamBankBtn').textContent = 'Use Team Bank';
         document.getElementById('teamBankBtn').style.background = '#4CAF50';
-        
+
         if (this.isRunning && !this.isPaused) {
             this.startTimer();
         }
-        
+
         this.updateDisplay();
     }
+
+    adjustTeamBank(seconds) {
+        this.teamBankTime = Math.max(0, this.teamBankTime + seconds);
+        this.updateDisplay();
+    }
+
+    adjustPlayerBank(playerId, seconds) {
+        const player = this.players.find(p => p.id === playerId);
+        if (player) {
+            player.bankTime = Math.max(0, player.bankTime + seconds);
+            this.updateDisplay();
+        }
+    }
     
+    populateGamePresets() {
+        const presetSelect = document.getElementById('gamePreset');
+        presetSelect.innerHTML = '';
+
+        // Add custom option first
+        const customOption = document.createElement('option');
+        customOption.value = 'custom';
+        customOption.textContent = 'Custom Settings';
+        presetSelect.appendChild(customOption);
+
+        // Add all game presets
+        Object.entries(this.gamePresets).forEach(([key, preset]) => {
+            if (key !== 'custom') {
+                const option = document.createElement('option');
+                option.value = key;
+                option.textContent = preset.name;
+                presetSelect.appendChild(option);
+            }
+        });
+
+        // Set current preset to custom by default
+        presetSelect.value = 'custom';
+        this.updatePresetDescription();
+    }
+
+    applyGamePreset() {
+        const selectedPreset = document.getElementById('gamePreset').value;
+        const preset = this.gamePresets[selectedPreset];
+
+        if (preset && selectedPreset !== 'custom') {
+            // Update form fields with preset values (except player count)
+            document.getElementById('bankTimeMinutes').value = preset.bankTimeMinutes;
+            document.getElementById('turnTimeSeconds').value = preset.turnTimeSeconds;
+            document.getElementById('teamBankMinutes').value = preset.teamBankMinutes;
+            document.getElementById('enableTurnTime').checked = preset.enableTurnTime;
+
+            // Update player count in settings but don't show in UI
+            this.settings.playerCount = preset.playerCount;
+        }
+
+        this.updatePresetDescription();
+    }
+
+    updatePresetDescription() {
+        const selectedPreset = document.getElementById('gamePreset').value;
+        const preset = this.gamePresets[selectedPreset];
+        const descriptionElement = document.getElementById('presetDescription');
+
+        if (preset) {
+            descriptionElement.textContent = preset.description;
+        } else {
+            descriptionElement.textContent = 'Your own custom timer settings';
+        }
+    }
+
     applySettings() {
-        // Get settings from form
+        // Get settings from form (player count managed separately through Turn Order)
         const newSettings = {
-            playerCount: parseInt(document.getElementById('playerCount').value),
+            playerCount: this.settings.playerCount, // Keep existing player count
             bankTimeMinutes: parseInt(document.getElementById('bankTimeMinutes').value),
             turnTimeSeconds: parseInt(document.getElementById('turnTimeSeconds').value),
             teamBankMinutes: parseInt(document.getElementById('teamBankMinutes').value),
@@ -530,6 +808,11 @@ class BoardGameTimer {
                 <div class="turn-order-info">
                     <input type="text" class="turn-order-name-input" value="${player.name}" data-player-id="${player.id}" maxlength="12">
                     <div class="turn-order-status">${player.isActive ? 'Current Turn' : index === 0 ? 'Next Turn' : `${index + 1}${this.getOrdinalSuffix(index + 1)}`}</div>
+                    <div class="turn-order-bank-time">${this.formatTime(player.bankTime)}</div>
+                </div>
+                <div class="turn-order-bank-controls">
+                    <button class="bank-adjust-btn bank-minus" data-player-id="${player.id}">➖</button>
+                    <button class="bank-adjust-btn bank-plus" data-player-id="${player.id}">➕</button>
                 </div>
                 <div class="turn-order-drag-handle">⋮⋮</div>
             `;
@@ -542,6 +825,22 @@ class BoardGameTimer {
             item.addEventListener('dragenter', this.handleDragEnter.bind(this));
             item.addEventListener('dragleave', this.handleDragLeave.bind(this));
             
+            // Add bank adjustment event listeners
+            const bankMinusBtn = item.querySelector('.bank-minus');
+            const bankPlusBtn = item.querySelector('.bank-plus');
+
+            bankMinusBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                this.adjustPlayerBank(player.id, -60); // -1 minute
+                this.renderTurnOrderList(); // Refresh the display
+            });
+
+            bankPlusBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                this.adjustPlayerBank(player.id, 60); // +1 minute
+                this.renderTurnOrderList(); // Refresh the display
+            });
+
             // Add color selection event listeners
             const selectedColor = item.querySelector('.selected-color');
             const colorPalette = item.querySelector('.color-palette');
@@ -750,6 +1049,24 @@ class BoardGameTimer {
         const G = Math.max((num >> 8 & 0x00FF) - amt, 0);
         const B = Math.max((num & 0x0000FF) - amt, 0);
         return `#${((1 << 24) + (R << 16) + (G << 8) + B).toString(16).slice(1)}`;
+    }
+
+    lightenColor(hex, percent) {
+        // Convert hex to RGB
+        const num = parseInt(hex.replace("#", ""), 16);
+        const amt = Math.round(2.55 * percent);
+        const R = Math.min((num >> 16) + amt, 255);
+        const G = Math.min((num >> 8 & 0x00FF) + amt, 255);
+        const B = Math.min((num & 0x0000FF) + amt, 255);
+        return `#${((1 << 24) + (R << 16) + (G << 8) + B).toString(16).slice(1)}`;
+    }
+
+    hexToRgb(hex) {
+        const num = parseInt(hex.replace("#", ""), 16);
+        const R = (num >> 16);
+        const G = (num >> 8 & 0x00FF);
+        const B = (num & 0x0000FF);
+        return `${R}, ${G}, ${B}`;
     }
     
     rgbToHex(rgb) {
