@@ -9,8 +9,12 @@
 <body>
     <div class="app">
         <header class="header">
-            <h1>Board Game Timer</h1>
+            <div class="game-title-section">
+                <h1 id="gameTitle" class="game-title editable" contenteditable="true">Board Game Timer</h1>
+                <div class="game-subtitle" id="gameSubtitle">Custom Game</div>
+            </div>
             <div class="header-controls">
+                <button id="statsBtn" class="settings-btn">📊 Statistics</button>
                 <button id="turnOrderBtn" class="settings-btn">🔄 Turn Order</button>
                 <button id="settingsBtn" class="settings-btn">⚙️ Timer Settings</button>
             </div>
@@ -36,7 +40,84 @@
 
         <div class="controls">
             <button id="pauseBtn" class="control-btn pause-btn">⏸️ Pause</button>
+            <button id="finishBtn" class="control-btn finish-btn">🏁 Finish Game</button>
             <button id="resetBtn" class="control-btn reset-btn">🔄 Reset</button>
+        </div>
+    </div>
+
+    <!-- Statistics Page -->
+    <div id="statsPage" class="stats-page hidden">
+        <div class="stats-header">
+            <h2>Game Statistics & History</h2>
+            <button id="backToGameBtn" class="back-btn">← Back to Game</button>
+        </div>
+
+        <div class="stats-content">
+            <div class="stats-sidebar">
+                <div class="stats-section">
+                    <h3>Game History</h3>
+                    <div id="gameHistoryList" class="game-history-list">
+                        <!-- Game history items will be populated here -->
+                    </div>
+                </div>
+
+                <div class="stats-section">
+                    <h3>Filters</h3>
+                    <select id="gameFilter" class="filter-select">
+                        <option value="all">All Games</option>
+                    </select>
+                    <select id="playerFilter" class="filter-select">
+                        <option value="all">All Players</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="stats-main">
+                <div class="stats-overview">
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalGames">0</div>
+                        <div class="stat-label">Total Games</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalPlayTime">0h</div>
+                        <div class="stat-label">Total Play Time</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="avgTurnTime">0s</div>
+                        <div class="stat-label">Avg Turn Time</div>
+                    </div>
+                </div>
+
+                <div class="stats-charts">
+                    <div class="chart-container full-width">
+                        <h4>Turn Duration Over Time (Current Game)</h4>
+                        <div id="turnDurationChart" class="chart-area">
+                            <svg id="turnDurationSvg" width="100%" height="250"></svg>
+                        </div>
+                    </div>
+
+                    <div class="chart-container">
+                        <h4>Total Time Used Per Player</h4>
+                        <div id="playerTimeChart" class="chart-area">
+                            <div id="playerTimeData"></div>
+                        </div>
+                    </div>
+
+                    <div class="chart-container">
+                        <h4>Average Turn Times</h4>
+                        <div id="avgTurnChart" class="chart-area">
+                            <div id="avgTurnData"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detailed-stats">
+                    <h4>Detailed Game History</h4>
+                    <div id="detailedHistory" class="detailed-history">
+                        <!-- Detailed game data will be populated here -->
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 

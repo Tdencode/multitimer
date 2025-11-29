@@ -15,6 +15,30 @@ class BoardGameTimer {
             enableTurnTime: true
         };
 
+        // Game state tracking
+        this.currentGame = {
+            title: 'Board Game Timer',
+            preset: 'custom',
+            startTime: null,
+            endTime: null,
+            players: [],
+            turns: [],
+            statistics: {
+                totalTurns: 0,
+                averageTurnTime: 0,
+                longestTurn: 0,
+                shortestTurn: Number.MAX_SAFE_INTEGER
+            }
+        };
+
+        // Statistics storage
+        this.gameHistory = this.loadGameHistory();
+
+        // Add sample data for demonstration (only if no existing data)
+        if (this.gameHistory.length === 0) {
+            this.addSampleData();
+        }
+
         // Game presets based on BGG Top 20 with 30% time allocation
         this.gamePresets = {
             'custom': {
@@ -267,6 +291,10 @@ class BoardGameTimer {
             this.togglePause();
         });
         
+        document.getElementById('finishBtn').addEventListener('click', () => {
+            this.finishGameManually();
+        });
+
         document.getElementById('resetBtn').addEventListener('click', () => {
             this.resetTimer();
         });
@@ -283,6 +311,26 @@ class BoardGameTimer {
 
         document.getElementById('teamBankMinusBtn').addEventListener('click', () => {
             this.adjustTeamBank(-60); // -1 minute
+        });
+
+        // Game title editing
+        document.getElementById('gameTitle').addEventListener('blur', () => {
+            this.updateGameTitle();
+        });
+
+        document.getElementById('gameTitle').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.target.blur();
+            }
+        });
+
+        // Statistics page navigation
+        document.getElementById('statsBtn').addEventListener('click', () => {
+            this.showStatisticsPage();
+        });
+
+        document.getElementById('backToGameBtn').addEventListener('click', () => {
+            this.hideStatisticsPage();
         });
         
         // Close modal when clicking outside
@@ -446,10 +494,16 @@ class BoardGameTimer {
     
     startTimer() {
         if (this.isRunning && !this.isPaused) return;
-        
+
+        // Start game tracking if this is the first time
+        if (!this.currentGame.startTime) {
+            this.startGameTracking();
+        }
+
         this.isRunning = true;
         this.isPaused = false;
-        
+        this.turnStartTime = Date.now();
+
         this.interval = setInterval(() => {
             if (this.isUsingTeamBank) {
                 this.updateTeamBank();
@@ -458,7 +512,7 @@ class BoardGameTimer {
             }
             this.updateDisplay();
         }, 1000);
-        
+
         this.updateDisplay();
     }
     
@@ -501,21 +555,30 @@ class BoardGameTimer {
     
     endTurn() {
         if (!this.isRunning || this.isPaused || this.isUsingTeamBank) return;
-        
+
+        // Record turn statistics
+        if (this.turnStartTime) {
+            const turnDuration = Math.round((Date.now() - this.turnStartTime) / 1000);
+            this.recordTurn(this.currentPlayerIndex, turnDuration);
+        }
+
         // Reset turn time for current player
         const currentPlayer = this.players[this.currentPlayerIndex];
         if (this.settings.enableTurnTime) {
             currentPlayer.turnTime = this.settings.turnTimeSeconds;
         }
-        
+
         // Move to next active player
         this.nextPlayer();
-        
+
+        // Set new turn start time
+        this.turnStartTime = Date.now();
+
         // Start the timer if it wasn't running
         if (!this.isRunning) {
             this.startTimer();
         }
-        
+
         this.updateDisplay();
     }
     
@@ -549,6 +612,8 @@ class BoardGameTimer {
     
     endGame() {
         this.pauseTimer();
+        this.finishGame();
+
         const winner = this.players.find(p => !p.isEliminated);
         if (winner) {
             alert(`Game Over! ${winner.name} wins!`);
@@ -684,6 +749,16 @@ class BoardGameTimer {
 
             // Update player count in settings but don't show in UI
             this.settings.playerCount = preset.playerCount;
+
+            // Update game title and preset info
+            document.getElementById('gameTitle').textContent = preset.name;
+            document.getElementById('gameSubtitle').textContent = preset.description;
+            this.currentGame.title = preset.name;
+            this.currentGame.preset = selectedPreset;
+        } else {
+            // Reset to custom
+            document.getElementById('gameSubtitle').textContent = 'Custom Game';
+            this.currentGame.preset = 'custom';
         }
 
         this.updatePresetDescription();
@@ -1068,6 +1143,473 @@ class BoardGameTimer {
         const B = (num & 0x0000FF);
         return `${R}, ${G}, ${B}`;
     }
+
+    // Game title management
+    updateGameTitle() {
+        const titleElement = document.getElementById('gameTitle');
+        const newTitle = titleElement.textContent.trim() || 'Board Game Timer';
+        titleElement.textContent = newTitle;
+        this.currentGame.title = newTitle;
+
+        if (this.currentGame.preset === 'custom') {
+            document.getElementById('gameSubtitle').textContent = 'Custom Game';
+        }
+    }
+
+    // Statistics page navigation
+    showStatisticsPage() {
+        document.getElementById('statsPage').classList.remove('hidden');
+        this.loadStatisticsData();
+    }
+
+    hideStatisticsPage() {
+        document.getElementById('statsPage').classList.add('hidden');
+    }
+
+    // Game tracking methods
+    startGameTracking() {
+        this.currentGame.startTime = new Date();
+        this.currentGame.players = this.players.map(player => ({
+            id: player.id,
+            name: player.name,
+            color: player.customColor,
+            initialBankTime: player.bankTime,
+            currentBankTime: player.bankTime,
+            turnsPlayed: 0,
+            totalTurnTime: 0,
+            averageTurnTime: 0,
+            longestTurn: 0,
+            shortestTurn: Number.MAX_SAFE_INTEGER
+        }));
+        this.currentGame.turns = [];
+        this.currentGame.statistics = {
+            totalTurns: 0,
+            averageTurnTime: 0,
+            longestTurn: 0,
+            shortestTurn: Number.MAX_SAFE_INTEGER
+        };
+    }
+
+    recordTurn(playerId, turnDuration) {
+        const player = this.players.find(p => p.id === playerId);
+        const turn = {
+            playerId: playerId,
+            playerName: player?.name || `Player ${playerId + 1}`,
+            duration: turnDuration,
+            timestamp: new Date(),
+            bankTimeRemaining: player?.bankTime || 0,
+            bankTimeUsed: (this.currentGame.players.find(p => p.id === playerId)?.initialBankTime || 0) - (player?.bankTime || 0),
+            turnNumber: this.currentGame.statistics.totalTurns + 1
+        };
+
+        this.currentGame.turns.push(turn);
+
+        // Update player statistics
+        const gamePlayer = this.currentGame.players.find(p => p.id === playerId);
+        if (gamePlayer) {
+            gamePlayer.turnsPlayed++;
+            gamePlayer.totalTurnTime += turnDuration;
+            gamePlayer.averageTurnTime = gamePlayer.totalTurnTime / gamePlayer.turnsPlayed;
+            gamePlayer.longestTurn = Math.max(gamePlayer.longestTurn, turnDuration);
+            gamePlayer.shortestTurn = Math.min(gamePlayer.shortestTurn, turnDuration);
+            gamePlayer.currentBankTime = player?.bankTime || 0;
+
+            // Calculate total time used (initial bank - current bank)
+            gamePlayer.totalTimeUsed = gamePlayer.initialBankTime - gamePlayer.currentBankTime;
+
+            // Track turn consistency (standard deviation of turn times)
+            const turns = this.currentGame.turns.filter(t => t.playerId === playerId);
+            const mean = gamePlayer.averageTurnTime;
+            const variance = turns.reduce((sum, t) => sum + Math.pow(t.duration - mean, 2), 0) / turns.length;
+            gamePlayer.turnConsistency = Math.sqrt(variance);
+        }
+
+        // Update game statistics
+        this.currentGame.statistics.totalTurns++;
+        this.currentGame.statistics.longestTurn = Math.max(this.currentGame.statistics.longestTurn, turnDuration);
+        this.currentGame.statistics.shortestTurn = Math.min(this.currentGame.statistics.shortestTurn, turnDuration);
+
+        const totalTime = this.currentGame.turns.reduce((sum, turn) => sum + turn.duration, 0);
+        this.currentGame.statistics.averageTurnTime = totalTime / this.currentGame.statistics.totalTurns;
+
+        // Additional game statistics
+        this.currentGame.statistics.totalGameTime = this.currentGame.startTime ?
+            (Date.now() - new Date(this.currentGame.startTime).getTime()) / 1000 : 0;
+    }
+
+    finishGame() {
+        this.currentGame.endTime = new Date();
+        this.saveGameToHistory();
+    }
+
+    finishGameManually() {
+        if (confirm('Are you sure you want to finish the current game? This will save the statistics and start a new game.')) {
+            this.pauseTimer();
+            this.finishGame();
+
+            // Show confirmation
+            alert(`Game "${this.currentGame.title}" has been saved to your statistics!`);
+
+            // Reset for new game
+            this.resetTimer();
+        }
+    }
+
+    // Cookie-based storage
+    saveGameToHistory() {
+        this.gameHistory.push({...this.currentGame});
+        this.saveGameHistory();
+    }
+
+    loadGameHistory() {
+        try {
+            const saved = localStorage.getItem('boardgame-timer-history');
+            return saved ? JSON.parse(saved) : [];
+        } catch (error) {
+            console.error('Failed to load game history:', error);
+            return [];
+        }
+    }
+
+    saveGameHistory() {
+        try {
+            localStorage.setItem('boardgame-timer-history', JSON.stringify(this.gameHistory));
+        } catch (error) {
+            console.error('Failed to save game history:', error);
+        }
+    }
+
+    // Statistics page data loading
+    loadStatisticsData() {
+        this.updateStatsOverview();
+        this.updateGameHistoryList();
+        this.updateFilters();
+        this.updateDetailedHistory();
+        this.generateTurnDurationChart();
+        this.generatePlayerTimeCharts();
+    }
+
+    updateStatsOverview() {
+        const totalGames = this.gameHistory.length;
+        let totalPlayTime = 0;
+        let totalTurns = 0;
+        let totalTurnTime = 0;
+
+        this.gameHistory.forEach(game => {
+            if (game.startTime && game.endTime) {
+                totalPlayTime += new Date(game.endTime) - new Date(game.startTime);
+            }
+            totalTurns += game.statistics?.totalTurns || 0;
+            totalTurnTime += (game.statistics?.totalTurns || 0) * (game.statistics?.averageTurnTime || 0);
+        });
+
+        document.getElementById('totalGames').textContent = totalGames;
+        document.getElementById('totalPlayTime').textContent = `${Math.round(totalPlayTime / 3600000)}h`;
+
+        const avgTurnTime = totalTurns > 0 ? Math.round(totalTurnTime / totalTurns) : 0;
+        document.getElementById('avgTurnTime').textContent = `${avgTurnTime}s`;
+    }
+
+    updateGameHistoryList() {
+        const listElement = document.getElementById('gameHistoryList');
+        listElement.innerHTML = '';
+
+        this.gameHistory.slice(-10).reverse().forEach((game, index) => {
+            const gameItem = document.createElement('div');
+            gameItem.className = 'game-history-item';
+
+            const duration = game.startTime && game.endTime ?
+                Math.round((new Date(game.endTime) - new Date(game.startTime)) / 60000) : 0;
+
+            gameItem.innerHTML = `
+                <div class="game-name">${game.title}</div>
+                <div class="game-info">${duration}min • ${game.players?.length || 0} players</div>
+                <div class="game-date">${new Date(game.startTime).toLocaleDateString()}</div>
+            `;
+
+            listElement.appendChild(gameItem);
+        });
+    }
+
+    updateFilters() {
+        const gameFilter = document.getElementById('gameFilter');
+        const playerFilter = document.getElementById('playerFilter');
+
+        // Update game filter
+        const uniqueGames = [...new Set(this.gameHistory.map(game => game.title))];
+        gameFilter.innerHTML = '<option value="all">All Games</option>';
+        uniqueGames.forEach(gameName => {
+            const option = document.createElement('option');
+            option.value = gameName;
+            option.textContent = gameName;
+            gameFilter.appendChild(option);
+        });
+
+        // Update player filter
+        const uniquePlayers = [...new Set(this.gameHistory.flatMap(game =>
+            game.players?.map(player => player.name) || []
+        ))];
+        playerFilter.innerHTML = '<option value="all">All Players</option>';
+        uniquePlayers.forEach(playerName => {
+            const option = document.createElement('option');
+            option.value = playerName;
+            option.textContent = playerName;
+            playerFilter.appendChild(option);
+        });
+    }
+
+    updateDetailedHistory() {
+        const detailedElement = document.getElementById('detailedHistory');
+        detailedElement.innerHTML = '';
+
+        this.gameHistory.slice(-5).reverse().forEach(game => {
+            const gameDiv = document.createElement('div');
+            gameDiv.className = 'detailed-game';
+
+            const duration = game.startTime && game.endTime ?
+                Math.round((new Date(game.endTime) - new Date(game.startTime)) / 60000) : 0;
+
+            gameDiv.innerHTML = `
+                <h5>${game.title}</h5>
+                <p>Duration: ${duration} minutes</p>
+                <p>Players: ${game.players?.map(p => p.name).join(', ') || 'Unknown'}</p>
+                <p>Total Turns: ${game.statistics?.totalTurns || 0}</p>
+                <p>Average Turn: ${Math.round(game.statistics?.averageTurnTime || 0)}s</p>
+                <hr style="margin: 10px 0; opacity: 0.3;">
+            `;
+
+            detailedElement.appendChild(gameDiv);
+        });
+    }
+
+    // Chart generation methods
+    generateTurnDurationChart() {
+        const svg = document.getElementById('turnDurationSvg');
+        if (!svg || !this.currentGame.turns.length) {
+            svg.innerHTML = '<text x="50%" y="50%" text-anchor="middle" fill="white" opacity="0.7">No turn data available</text>';
+            return;
+        }
+
+        const turns = this.currentGame.turns;
+        const width = 800;
+        const height = 200;
+        const margin = { top: 20, right: 30, bottom: 40, left: 50 };
+        const chartWidth = width - margin.left - margin.right;
+        const chartHeight = height - margin.top - margin.bottom;
+
+        // Clear previous content
+        svg.innerHTML = '';
+        svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+
+        // Find data ranges
+        const maxDuration = Math.max(...turns.map(t => t.duration));
+        const minDuration = Math.min(...turns.map(t => t.duration));
+        const maxTurn = turns.length;
+
+        // Create scales
+        const xScale = (turnIndex) => margin.left + (turnIndex * chartWidth / maxTurn);
+        const yScale = (duration) => margin.top + chartHeight - ((duration - minDuration) / (maxDuration - minDuration) * chartHeight);
+
+        // Draw axes
+        const axesGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+
+        // Y axis
+        const yAxis = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        yAxis.setAttribute('x1', margin.left);
+        yAxis.setAttribute('y1', margin.top);
+        yAxis.setAttribute('x2', margin.left);
+        yAxis.setAttribute('y2', margin.top + chartHeight);
+        yAxis.setAttribute('stroke', 'rgba(255, 255, 255, 0.5)');
+        axesGroup.appendChild(yAxis);
+
+        // X axis
+        const xAxis = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        xAxis.setAttribute('x1', margin.left);
+        xAxis.setAttribute('y1', margin.top + chartHeight);
+        xAxis.setAttribute('x2', margin.left + chartWidth);
+        xAxis.setAttribute('y2', margin.top + chartHeight);
+        xAxis.setAttribute('stroke', 'rgba(255, 255, 255, 0.5)');
+        axesGroup.appendChild(xAxis);
+
+        svg.appendChild(axesGroup);
+
+        // Group turns by player
+        const playerColors = ['#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FECA57', '#FF9FF3'];
+        const playerTurns = {};
+
+        turns.forEach((turn, index) => {
+            if (!playerTurns[turn.playerId]) {
+                playerTurns[turn.playerId] = {
+                    name: turn.playerName,
+                    color: playerColors[turn.playerId % playerColors.length],
+                    turns: []
+                };
+            }
+            playerTurns[turn.playerId].turns.push({...turn, globalIndex: index});
+        });
+
+        // Draw lines for each player
+        Object.values(playerTurns).forEach(playerData => {
+            if (playerData.turns.length < 2) return;
+
+            const pathData = playerData.turns.map((turn, index) => {
+                const x = xScale(turn.globalIndex);
+                const y = yScale(turn.duration);
+                return `${index === 0 ? 'M' : 'L'} ${x} ${y}`;
+            }).join(' ');
+
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            path.setAttribute('d', pathData);
+            path.setAttribute('stroke', playerData.color);
+            path.setAttribute('stroke-width', '2');
+            path.setAttribute('fill', 'none');
+            path.setAttribute('opacity', '0.8');
+            svg.appendChild(path);
+
+            // Add dots for each data point
+            playerData.turns.forEach(turn => {
+                const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                circle.setAttribute('cx', xScale(turn.globalIndex));
+                circle.setAttribute('cy', yScale(turn.duration));
+                circle.setAttribute('r', '4');
+                circle.setAttribute('fill', playerData.color);
+                circle.setAttribute('opacity', '0.9');
+
+                const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+                title.textContent = `${playerData.name}: ${turn.duration}s (Turn ${turn.globalIndex + 1})`;
+                circle.appendChild(title);
+
+                svg.appendChild(circle);
+            });
+        });
+
+        // Add labels
+        const yLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        yLabel.setAttribute('x', 15);
+        yLabel.setAttribute('y', height / 2);
+        yLabel.setAttribute('text-anchor', 'middle');
+        yLabel.setAttribute('fill', 'rgba(255, 255, 255, 0.7)');
+        yLabel.setAttribute('font-size', '12');
+        yLabel.textContent = 'Turn Duration (seconds)';
+        yLabel.setAttribute('transform', `rotate(-90, 15, ${height / 2})`);
+        svg.appendChild(yLabel);
+
+        const xLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        xLabel.setAttribute('x', width / 2);
+        xLabel.setAttribute('y', height - 5);
+        xLabel.setAttribute('text-anchor', 'middle');
+        xLabel.setAttribute('fill', 'rgba(255, 255, 255, 0.7)');
+        xLabel.setAttribute('font-size', '12');
+        xLabel.textContent = 'Turn Number';
+        svg.appendChild(xLabel);
+    }
+
+    generatePlayerTimeCharts() {
+        this.generatePlayerTotalTimeChart();
+        this.generatePlayerAvgTimeChart();
+    }
+
+    generatePlayerTotalTimeChart() {
+        const container = document.getElementById('playerTimeData');
+        if (!container) return;
+
+        container.innerHTML = '';
+
+        // Get data from current game or latest game
+        const gameData = this.currentGame.players?.length > 0 ? this.currentGame :
+                        this.gameHistory.length > 0 ? this.gameHistory[this.gameHistory.length - 1] : null;
+
+        if (!gameData || !gameData.players) {
+            container.innerHTML = '<div style="text-align: center; color: rgba(255,255,255,0.7); padding: 40px;">No player data available</div>';
+            return;
+        }
+
+        const maxTime = Math.max(...gameData.players.map(p => p.totalTimeUsed || 0));
+
+        gameData.players.forEach(player => {
+            const totalTimeUsed = player.totalTimeUsed || 0;
+            const percentage = maxTime > 0 ? (totalTimeUsed / maxTime) * 100 : 0;
+
+            const playerDiv = document.createElement('div');
+            playerDiv.style.marginBottom = '10px';
+
+            const labelDiv = document.createElement('div');
+            labelDiv.style.display = 'flex';
+            labelDiv.style.justifyContent = 'space-between';
+            labelDiv.style.marginBottom = '4px';
+            labelDiv.style.fontSize = '0.9rem';
+            labelDiv.style.color = 'rgba(255, 255, 255, 0.9)';
+            labelDiv.innerHTML = `<span>${player.name}</span><span>${Math.floor(totalTimeUsed / 60)}:${(totalTimeUsed % 60).toString().padStart(2, '0')}</span>`;
+
+            const barContainer = document.createElement('div');
+            barContainer.style.width = '100%';
+            barContainer.style.height = '24px';
+            barContainer.style.backgroundColor = 'rgba(255, 255, 255, 0.1)';
+            barContainer.style.borderRadius = '4px';
+            barContainer.style.overflow = 'hidden';
+
+            const barFill = document.createElement('div');
+            barFill.className = 'player-bar-fill';
+            barFill.style.width = `${percentage}%`;
+            barFill.style.background = `linear-gradient(90deg, ${player.color || '#FFD700'}, ${this.darkenColor(player.color || '#FFD700', 20)})`;
+
+            barContainer.appendChild(barFill);
+            playerDiv.appendChild(labelDiv);
+            playerDiv.appendChild(barContainer);
+            container.appendChild(playerDiv);
+        });
+    }
+
+    generatePlayerAvgTimeChart() {
+        const container = document.getElementById('avgTurnData');
+        if (!container) return;
+
+        container.innerHTML = '';
+
+        // Get data from current game or latest game
+        const gameData = this.currentGame.players?.length > 0 ? this.currentGame :
+                        this.gameHistory.length > 0 ? this.gameHistory[this.gameHistory.length - 1] : null;
+
+        if (!gameData || !gameData.players) {
+            container.innerHTML = '<div style="text-align: center; color: rgba(255,255,255,0.7); padding: 40px;">No player data available</div>';
+            return;
+        }
+
+        const maxAvgTime = Math.max(...gameData.players.map(p => p.averageTurnTime || 0));
+
+        gameData.players.forEach(player => {
+            const avgTime = player.averageTurnTime || 0;
+            const percentage = maxAvgTime > 0 ? (avgTime / maxAvgTime) * 100 : 0;
+
+            const playerDiv = document.createElement('div');
+            playerDiv.style.marginBottom = '10px';
+
+            const labelDiv = document.createElement('div');
+            labelDiv.style.display = 'flex';
+            labelDiv.style.justifyContent = 'space-between';
+            labelDiv.style.marginBottom = '4px';
+            labelDiv.style.fontSize = '0.9rem';
+            labelDiv.style.color = 'rgba(255, 255, 255, 0.9)';
+            labelDiv.innerHTML = `<span>${player.name}</span><span>${Math.round(avgTime)}s avg</span>`;
+
+            const barContainer = document.createElement('div');
+            barContainer.style.width = '100%';
+            barContainer.style.height = '24px';
+            barContainer.style.backgroundColor = 'rgba(255, 255, 255, 0.1)';
+            barContainer.style.borderRadius = '4px';
+            barContainer.style.overflow = 'hidden';
+
+            const barFill = document.createElement('div');
+            barFill.className = 'player-bar-fill';
+            barFill.style.width = `${percentage}%`;
+            barFill.style.background = `linear-gradient(90deg, ${player.color || '#4ECDC4'}, ${this.darkenColor(player.color || '#4ECDC4', 20)})`;
+
+            barContainer.appendChild(barFill);
+            playerDiv.appendChild(labelDiv);
+            playerDiv.appendChild(barContainer);
+            container.appendChild(playerDiv);
+        });
+    }
     
     rgbToHex(rgb) {
         const result = rgb.match(/\d+/g);
@@ -1083,6 +1625,125 @@ class BoardGameTimer {
         const mins = Math.floor(seconds / 60);
         const secs = seconds % 60;
         return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    // Sample data generation for demonstration
+    addSampleData() {
+        const sampleGames = [
+            {
+                title: 'Wingspan',
+                preset: 'wingspan',
+                startTime: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000), // 7 days ago
+                endTime: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000 + 85 * 60 * 1000), // 85 minutes later
+                players: [
+                    { id: 0, name: 'Alice', color: '#DC2626', initialBankTime: 420, currentBankTime: 180, turnsPlayed: 12, totalTurnTime: 240, averageTurnTime: 20, longestTurn: 45, shortestTurn: 8, totalTimeUsed: 240 },
+                    { id: 1, name: 'Bob', color: '#2563EB', initialBankTime: 420, currentBankTime: 120, turnsPlayed: 12, totalTurnTime: 300, averageTurnTime: 25, longestTurn: 52, shortestTurn: 12, totalTimeUsed: 300 },
+                    { id: 2, name: 'Carol', color: '#16A34A', initialBankTime: 420, currentBankTime: 200, turnsPlayed: 12, totalTurnTime: 220, averageTurnTime: 18, longestTurn: 38, shortestTurn: 5, totalTimeUsed: 220 }
+                ],
+                turns: this.generateSampleTurns(['Alice', 'Bob', 'Carol'], 36),
+                statistics: { totalTurns: 36, averageTurnTime: 21, longestTurn: 52, shortestTurn: 5, totalGameTime: 5100 }
+            },
+            {
+                title: 'Brass: Birmingham',
+                preset: 'brass-birmingham',
+                startTime: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000), // 5 days ago
+                endTime: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000 + 95 * 60 * 1000), // 95 minutes later
+                players: [
+                    { id: 0, name: 'David', color: '#EAB308', initialBankTime: 420, currentBankTime: 80, turnsPlayed: 15, totalTurnTime: 340, averageTurnTime: 23, longestTurn: 48, shortestTurn: 10, totalTimeUsed: 340 },
+                    { id: 1, name: 'Eve', color: '#9333EA', initialBankTime: 420, currentBankTime: 140, turnsPlayed: 15, totalTurnTime: 280, averageTurnTime: 19, longestTurn: 42, shortestTurn: 8, totalTimeUsed: 280 },
+                    { id: 2, name: 'Frank', color: '#EA580C', initialBankTime: 420, currentBankTime: 160, turnsPlayed: 15, totalTurnTime: 260, averageTurnTime: 17, longestTurn: 35, shortestTurn: 6, totalTimeUsed: 260 },
+                    { id: 3, name: 'Grace', color: '#EC4899', initialBankTime: 420, currentBankTime: 200, turnsPlayed: 15, totalTurnTime: 220, averageTurnTime: 15, longestTurn: 30, shortestTurn: 4, totalTimeUsed: 220 }
+                ],
+                turns: this.generateSampleTurns(['David', 'Eve', 'Frank', 'Grace'], 60),
+                statistics: { totalTurns: 60, averageTurnTime: 18, longestTurn: 48, shortestTurn: 4, totalGameTime: 5700 }
+            },
+            {
+                title: 'Azul',
+                preset: 'azul',
+                startTime: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000), // 3 days ago
+                endTime: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000 + 32 * 60 * 1000), // 32 minutes later
+                players: [
+                    { id: 0, name: 'Alice', color: '#DC2626', initialBankTime: 180, currentBankTime: 120, turnsPlayed: 8, totalTurnTime: 60, averageTurnTime: 8, longestTurn: 15, shortestTurn: 3, totalTimeUsed: 60 },
+                    { id: 1, name: 'Helen', color: '#0D9488', initialBankTime: 180, currentBankTime: 100, turnsPlayed: 8, totalTurnTime: 80, averageTurnTime: 10, longestTurn: 18, shortestTurn: 4, totalTimeUsed: 80 }
+                ],
+                turns: this.generateSampleTurns(['Alice', 'Helen'], 16),
+                statistics: { totalTurns: 16, averageTurnTime: 9, longestTurn: 18, shortestTurn: 3, totalGameTime: 1920 }
+            },
+            {
+                title: 'Terraforming Mars',
+                preset: 'terraforming-mars',
+                startTime: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000), // 1 day ago
+                endTime: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000 + 110 * 60 * 1000), // 110 minutes later
+                players: [
+                    { id: 0, name: 'Ian', color: '#A16207', initialBankTime: 420, currentBankTime: 60, turnsPlayed: 18, totalTurnTime: 360, averageTurnTime: 20, longestTurn: 55, shortestTurn: 8, totalTimeUsed: 360 },
+                    { id: 1, name: 'Jane', color: '#F8FAFC', initialBankTime: 420, currentBankTime: 100, turnsPlayed: 18, totalTurnTime: 320, averageTurnTime: 18, longestTurn: 45, shortestTurn: 6, totalTimeUsed: 320 },
+                    { id: 2, name: 'Kevin', color: '#1F2937', initialBankTime: 420, currentBankTime: 80, turnsPlayed: 18, totalTurnTime: 340, averageTurnTime: 19, longestTurn: 50, shortestTurn: 7, totalTimeUsed: 340 },
+                    { id: 3, name: 'Lisa', color: '#6B7280', initialBankTime: 420, currentBankTime: 120, turnsPlayed: 18, totalTurnTime: 300, averageTurnTime: 17, longestTurn: 40, shortestTurn: 5, totalTimeUsed: 300 }
+                ],
+                turns: this.generateSampleTurns(['Ian', 'Jane', 'Kevin', 'Lisa'], 72),
+                statistics: { totalTurns: 72, averageTurnTime: 18, longestTurn: 55, shortestTurn: 5, totalGameTime: 6600 }
+            },
+            {
+                title: 'Custom Game Session',
+                preset: 'custom',
+                startTime: new Date(Date.now() - 2 * 60 * 60 * 1000), // 2 hours ago
+                endTime: new Date(Date.now() - 1 * 60 * 60 * 1000), // 1 hour ago
+                players: [
+                    { id: 0, name: 'Mike', color: '#DC2626', initialBankTime: 1800, currentBankTime: 400, turnsPlayed: 10, totalTurnTime: 1400, averageTurnTime: 140, longestTurn: 300, shortestTurn: 60, totalTimeUsed: 1400 },
+                    { id: 1, name: 'Nina', color: '#2563EB', initialBankTime: 1800, currentBankTime: 600, turnsPlayed: 10, totalTurnTime: 1200, averageTurnTime: 120, longestTurn: 250, shortestTurn: 45, totalTimeUsed: 1200 }
+                ],
+                turns: this.generateSampleTurns(['Mike', 'Nina'], 20),
+                statistics: { totalTurns: 20, averageTurnTime: 130, longestTurn: 300, shortestTurn: 45, totalGameTime: 3600 }
+            }
+        ];
+
+        this.gameHistory = sampleGames;
+        this.saveGameHistory();
+    }
+
+    generateSampleTurns(playerNames, totalTurns) {
+        const turns = [];
+        const playerCount = playerNames.length;
+
+        for (let i = 0; i < totalTurns; i++) {
+            const playerId = i % playerCount;
+            const playerName = playerNames[playerId];
+
+            // Generate realistic turn durations with some variation
+            let baseDuration;
+            if (totalTurns < 20) baseDuration = 120; // Long custom games
+            else if (totalTurns < 30) baseDuration = 15; // Quick games like Azul
+            else if (totalTurns < 50) baseDuration = 25; // Medium games
+            else baseDuration = 20; // Standard games
+
+            // Add some randomness and player-specific tendencies
+            const playerMultiplier = 0.8 + (playerId * 0.15); // Different players have different speeds
+            const turnVariation = 0.5 + Math.random(); // Random variation per turn
+            const gameProgress = i / totalTurns; // Players often speed up or slow down over time
+            const progressFactor = 0.8 + 0.4 * Math.sin(gameProgress * Math.PI); // Slight curve in pacing
+
+            let duration = Math.round(baseDuration * playerMultiplier * turnVariation * progressFactor);
+
+            // Ensure minimum duration
+            duration = Math.max(duration, 3);
+
+            // Occasionally add very long turns for realism
+            if (Math.random() < 0.05) {
+                duration *= 2.5;
+            }
+
+            turns.push({
+                playerId: playerId,
+                playerName: playerName,
+                duration: duration,
+                timestamp: new Date(Date.now() - (totalTurns - i) * 60000), // Spread over time
+                bankTimeRemaining: Math.max(0, 300 - i * 5),
+                bankTimeUsed: i * 5,
+                turnNumber: i + 1
+            });
+        }
+
+        return turns;
     }
 }
 
