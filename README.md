@@ -15,7 +15,7 @@ A touch-friendly web-based timer application designed for multiplayer board game
 
 ## 🚀 Live Demo
 
-Visit the live application: [https://zarozz.github.io/multitimer](https://zarozz.github.io/multitimer)
+Visit the live application: [https://tdencode.github.io/multitimer](https://tdencode.github.io/multitimer)
 
 ## 📱 Usage
 
@@ -50,7 +50,7 @@ Visit the live application: [https://zarozz.github.io/multitimer](https://zarozz
 ### Local Development
 ```bash
 # Clone the repository
-git clone https://github.com/zarozz/multitimer.git
+git clone https://github.com/tdencode/multitimer.git
 cd multitimer
 
 # Open in your browser
@@ -85,7 +85,7 @@ This repository is configured for automatic GitHub Pages deployment. Follow thes
    - The workflow will automatically deploy on every push to main/master
 
 3. **Access Your Site**:
-   - Your timer will be available at: `https://zarozz.github.io/multitimer`
+   - Your timer will be available at: `https://tdencode.github.io/multitimer`
 
 ### Manual Deployment
 
@@ -98,7 +98,7 @@ If you prefer manual deployment:
    - Click "Save"
 
 2. **Access Your Site**:
-   - Visit `https://zarozz.github.io/multitimer`
+   - Visit `https://tdencode.github.io/multitimer`
 
 ## 🎯 Perfect For
 
