@@ -2,200 +2,295 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>Multiplayer Board Game Timer</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#07120f">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Board Game Timer</title>
+    <meta name="description" content="A touch-first chess clock for the whole table: per-turn timers, time banks, a shared team bank and game statistics.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%2307120f' stroke='%23d7a03a' stroke-width='3'/%3E%3Cpath d='M22 16h20M22 48h20M24 16c0 10 16 10 16 16s-16 6-16 16M40 16c0 10-16 10-16 16s16 6 16 16' fill='none' stroke='%23f3c765' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Crimson+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@500;700&display=swap">
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <div class="app">
-        <header class="header">
-            <div class="game-title-section">
-                <h1 id="gameTitle" class="game-title editable" contenteditable="true">Board Game Timer</h1>
-                <div class="game-subtitle" id="gameSubtitle">Custom Game</div>
+    <div class="noise-overlay" aria-hidden="true"></div>
+    <div class="ambient" aria-hidden="true"><span></span><span></span></div>
+
+    <!-- SVG icon sprite -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <defs>
+            <symbol id="i-sigil" viewBox="0 0 64 64">
+                <circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".55"/>
+                <circle cx="32" cy="32" r="24" fill="none" stroke="currentColor" stroke-width="1" opacity=".35" stroke-dasharray="2 4"/>
+                <path d="M23 17h18M23 47h18M25 17c0 9 14 9 14 15s-14 6-14 15M39 17c0 9-14 9-14 15s14 6 14 15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M28 43h8l-4-5z" fill="currentColor"/>
+            </symbol>
+            <symbol id="i-stats" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+            <symbol id="i-players" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.8c1.7.8 2.8 2.5 3.1 5.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+            <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="6" r="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="12" r="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="18" r="2" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+            <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></symbol>
+            <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4.5" width="4" height="15" rx="1" fill="currentColor"/><rect x="14" y="4.5" width="4" height="15" rx="1" fill="currentColor"/></symbol>
+            <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 4 4 9l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 9h10a6 6 0 0 1 0 12h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+            <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+            <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+            <symbol id="i-team" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+            <symbol id="i-minus" viewBox="0 0 24 24"><path d="M6 12h12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+            <symbol id="i-plus" viewBox="0 0 24 24"><path d="M6 12h12M12 6v12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+            <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+            <symbol id="i-grip" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></g></symbol>
+            <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+            <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+            <symbol id="i-crown" viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+        </defs>
+    </svg>
+
+    <div class="app" id="app">
+        <header class="topbar">
+            <div class="brand">
+                <svg class="brand-sigil" aria-hidden="true"><use href="#i-sigil"/></svg>
+                <div class="brand-text">
+                    <label class="sr-only" for="gameTitle">Game name</label>
+                    <input id="gameTitle" class="game-title" type="text" value="Board Game Timer" maxlength="40" spellcheck="false" autocomplete="off">
+                    <div class="game-meta">
+                        <span id="gameSubtitle" class="game-subtitle">Custom game</span>
+                        <span class="meta-dot" aria-hidden="true"></span>
+                        <span class="game-clock" title="Time played"><span id="gameClock">0:00</span> played</span>
+                        <span class="meta-dot" aria-hidden="true"></span>
+                        <span>Turn <span id="turnCounter">1</span></span>
+                    </div>
+                </div>
             </div>
-            <div class="header-controls">
-                <button id="statsBtn" class="settings-btn">📊 Statistics</button>
-                <button id="turnOrderBtn" class="settings-btn">🔄 Turn Order</button>
-                <button id="settingsBtn" class="settings-btn">⚙️ Timer Settings</button>
-            </div>
+            <nav class="topbar-actions" aria-label="App">
+                <button id="statsBtn" class="btn-icon" type="button" aria-label="Statistics" title="Statistics"><svg aria-hidden="true"><use href="#i-stats"/></svg><span>Stats</span></button>
+                <button id="turnOrderBtn" class="btn-icon" type="button" aria-label="Players and turn order" title="Players and turn order"><svg aria-hidden="true"><use href="#i-players"/></svg><span>Players</span></button>
+                <button id="settingsBtn" class="btn-icon" type="button" aria-label="Timer settings" title="Timer settings"><svg aria-hidden="true"><use href="#i-settings"/></svg><span>Settings</span></button>
+            </nav>
         </header>
 
-        <div class="team-bank-container">
-            <div class="team-bank">
-                <div class="team-bank-label">Team Bank</div>
-                <div id="teamBankTime" class="team-bank-time">00:00</div>
-                <div class="team-bank-controls">
-                    <button id="teamBankBtn" class="team-bank-btn">Use Team Bank</button>
-                    <div class="team-bank-adjust">
-                        <button id="teamBankMinusBtn" class="team-bank-adjust-btn">➖</button>
-                        <button id="teamBankPlusBtn" class="team-bank-adjust-btn">➕</button>
-                    </div>
+        <section class="team-bank" id="teamBank" aria-label="Team bank">
+            <div class="team-bank-info">
+                <svg class="team-bank-icon" aria-hidden="true"><use href="#i-team"/></svg>
+                <div>
+                    <div class="etched">Team bank</div>
+                    <div class="team-bank-hint" id="teamBankHint">Shared time for rules and table talk</div>
                 </div>
             </div>
-        </div>
+            <div class="team-bank-time" id="teamBankTime">10:00</div>
+            <div class="team-bank-controls">
+                <button id="teamBankMinusBtn" class="btn-round" type="button" aria-label="Remove one minute from team bank" title="−1 minute"><svg aria-hidden="true"><use href="#i-minus"/></svg></button>
+                <button id="teamBankPlusBtn" class="btn-round" type="button" aria-label="Add one minute to team bank" title="+1 minute"><svg aria-hidden="true"><use href="#i-plus"/></svg></button>
+                <button id="teamBankBtn" class="btn-stone team-bank-btn" type="button" title="Team bank (T)">Use team bank</button>
+            </div>
+        </section>
 
-        <div id="playersContainer" class="players-container">
-            <!-- Player timers will be dynamically generated here -->
-        </div>
+        <main id="playersContainer" class="players" aria-label="Players"></main>
 
-        <div class="controls">
-            <button id="pauseBtn" class="control-btn pause-btn">⏸️ Pause</button>
-            <button id="finishBtn" class="control-btn finish-btn">🏁 Finish Game</button>
-            <button id="resetBtn" class="control-btn reset-btn">🔄 Reset</button>
-        </div>
+        <footer class="dock" aria-label="Game controls">
+            <button id="resetBtn" class="btn-stone dock-btn" type="button" title="Reset the clocks"><svg aria-hidden="true"><use href="#i-reset"/></svg><span>Reset</span></button>
+            <button id="undoBtn" class="btn-stone dock-btn" type="button" title="Undo last turn (U)" disabled><svg aria-hidden="true"><use href="#i-undo"/></svg><span>Undo turn</span></button>
+            <button id="pauseBtn" class="btn-gilded dock-main" type="button" title="Start or pause (P)"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Start game</span></button>
+            <button id="finishBtn" class="btn-stone dock-btn" type="button" title="Finish and save the game"><svg aria-hidden="true"><use href="#i-flag"/></svg><span>Finish</span></button>
+        </footer>
     </div>
 
-    <!-- Statistics Page -->
-    <div id="statsPage" class="stats-page hidden">
-        <div class="stats-header">
-            <h2>Game Statistics & History</h2>
-            <button id="backToGameBtn" class="back-btn">← Back to Game</button>
+    <!-- Statistics view -->
+    <section id="statsPage" class="stats" hidden aria-label="Statistics">
+        <header class="stats-top">
+            <button id="backToGameBtn" class="btn-stone stats-back" type="button"><svg aria-hidden="true"><use href="#i-back"/></svg><span>Back to game</span></button>
+            <div class="stats-heading">
+                <div class="etched">Chronicle</div>
+                <h2>Statistics</h2>
+            </div>
+            <button id="clearHistoryBtn" class="btn-ghost" type="button"><svg aria-hidden="true"><use href="#i-trash"/></svg><span>Clear history</span></button>
+        </header>
+
+        <div class="stats-filters">
+            <label class="field-inline"><span class="etched">Game</span>
+                <select id="gameFilter" class="input-stone"><option value="all">All games</option></select>
+            </label>
+            <label class="field-inline"><span class="etched">Player</span>
+                <select id="playerFilter" class="input-stone"><option value="all">All players</option></select>
+            </label>
         </div>
 
-        <div class="stats-content">
-            <div class="stats-sidebar">
-                <div class="stats-section">
-                    <h3>Game History</h3>
-                    <div id="gameHistoryList" class="game-history-list">
-                        <!-- Game history items will be populated here -->
-                    </div>
-                </div>
+        <div class="stats-overview">
+            <div class="stat-card"><div class="stat-number" id="totalGames">0</div><div class="etched">Games</div></div>
+            <div class="stat-card"><div class="stat-number" id="totalPlayTime">0h</div><div class="etched">Time played</div></div>
+            <div class="stat-card"><div class="stat-number" id="avgTurnTime">0s</div><div class="etched">Average turn</div></div>
+            <div class="stat-card"><div class="stat-number" id="longestTurn">0s</div><div class="etched">Longest turn</div></div>
+        </div>
 
-                <div class="stats-section">
-                    <h3>Filters</h3>
-                    <select id="gameFilter" class="filter-select">
-                        <option value="all">All Games</option>
-                    </select>
-                    <select id="playerFilter" class="filter-select">
-                        <option value="all">All Players</option>
-                    </select>
+        <div class="stats-body">
+            <aside class="stone-panel stats-list">
+                <h3 class="etched">Games</h3>
+                <div id="gameHistoryList" class="history-list"></div>
+            </aside>
+
+            <div class="stats-detail">
+                <div class="stone-panel chart-panel">
+                    <div class="panel-head">
+                        <h3 id="detailTitle">Turn by turn</h3>
+                        <p id="detailMeta" class="muted"></p>
+                    </div>
+                    <div id="turnDurationChart" class="turn-chart" role="img" aria-label="Turn durations"></div>
+                    <div id="turnLegend" class="legend"></div>
+                </div>
+                <div class="detail-grid">
+                    <div class="stone-panel chart-panel">
+                        <h3 class="etched">Bank time used</h3>
+                        <div id="playerTimeData" class="bars"></div>
+                    </div>
+                    <div class="stone-panel chart-panel">
+                        <h3 class="etched">Average turn</h3>
+                        <div id="avgTurnData" class="bars"></div>
+                    </div>
                 </div>
             </div>
+        </div>
+    </section>
 
-            <div class="stats-main">
-                <div class="stats-overview">
-                    <div class="stat-card">
-                        <div class="stat-number" id="totalGames">0</div>
-                        <div class="stat-label">Total Games</div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-number" id="totalPlayTime">0h</div>
-                        <div class="stat-label">Total Play Time</div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-number" id="avgTurnTime">0s</div>
-                        <div class="stat-label">Avg Turn Time</div>
-                    </div>
+    <!-- Settings dialog -->
+    <dialog id="settingsModal" class="sheet" aria-labelledby="settingsTitle">
+        <form method="dialog" class="sheet-inner" id="settingsForm" novalidate>
+            <header class="sheet-head">
+                <div>
+                    <div class="etched">Configure</div>
+                    <h2 id="settingsTitle">Timer settings</h2>
+                </div>
+                <button class="btn-round" value="cancel" type="submit" aria-label="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+            </header>
+            <div class="sheet-body">
+                <div class="field">
+                    <label class="etched" for="gamePreset">Game preset</label>
+                    <select id="gamePreset" class="input-stone"></select>
+                    <p class="field-hint" id="presetDescription">Your own settings</p>
                 </div>
 
-                <div class="stats-charts">
-                    <div class="chart-container full-width">
-                        <h4>Turn Duration Over Time (Current Game)</h4>
-                        <div id="turnDurationChart" class="chart-area">
-                            <svg id="turnDurationSvg" width="100%" height="250"></svg>
+                <div class="field-row">
+                    <div class="field">
+                        <label class="etched" for="bankTimeMinutes">Bank per player</label>
+                        <div class="stepper" data-step="1">
+                            <button type="button" class="btn-round" data-dir="-1" aria-label="Less bank time"><svg aria-hidden="true"><use href="#i-minus"/></svg></button>
+                            <input type="number" id="bankTimeMinutes" class="input-stone" min="1" max="180" value="30" inputmode="numeric">
+                            <span class="unit">min</span>
+                            <button type="button" class="btn-round" data-dir="1" aria-label="More bank time"><svg aria-hidden="true"><use href="#i-plus"/></svg></button>
                         </div>
                     </div>
-
-                    <div class="chart-container">
-                        <h4>Total Time Used Per Player</h4>
-                        <div id="playerTimeChart" class="chart-area">
-                            <div id="playerTimeData"></div>
-                        </div>
-                    </div>
-
-                    <div class="chart-container">
-                        <h4>Average Turn Times</h4>
-                        <div id="avgTurnChart" class="chart-area">
-                            <div id="avgTurnData"></div>
+                    <div class="field">
+                        <label class="etched" for="teamBankMinutes">Team bank</label>
+                        <div class="stepper" data-step="1">
+                            <button type="button" class="btn-round" data-dir="-1" aria-label="Less team bank"><svg aria-hidden="true"><use href="#i-minus"/></svg></button>
+                            <input type="number" id="teamBankMinutes" class="input-stone" min="0" max="60" value="10" inputmode="numeric">
+                            <span class="unit">min</span>
+                            <button type="button" class="btn-round" data-dir="1" aria-label="More team bank"><svg aria-hidden="true"><use href="#i-plus"/></svg></button>
                         </div>
                     </div>
                 </div>
 
-                <div class="detailed-stats">
-                    <h4>Detailed Game History</h4>
-                    <div id="detailedHistory" class="detailed-history">
-                        <!-- Detailed game data will be populated here -->
+                <div class="field">
+                    <div class="switch-row">
+                        <label for="enableTurnTime">
+                            <span class="switch-title">Per-turn time limit</span>
+                            <span class="field-hint">Each turn spends this first, then dips into the player's bank.</span>
+                        </label>
+                        <input type="checkbox" id="enableTurnTime" class="switch" checked>
+                    </div>
+                    <div class="stepper" data-step="5" id="turnTimeStepper">
+                        <button type="button" class="btn-round" data-dir="-1" aria-label="Less time per turn"><svg aria-hidden="true"><use href="#i-minus"/></svg></button>
+                        <input type="number" id="turnTimeSeconds" class="input-stone" min="10" max="600" value="60" inputmode="numeric" aria-label="Time per turn in seconds">
+                        <span class="unit">sec</span>
+                        <button type="button" class="btn-round" data-dir="1" aria-label="More time per turn"><svg aria-hidden="true"><use href="#i-plus"/></svg></button>
                     </div>
                 </div>
-            </div>
-        </div>
-    </div>
 
-    <!-- Settings Modal -->
-    <div id="settingsModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2>Timer Settings</h2>
-                <span id="closeModal" class="close">&times;</span>
-            </div>
-            <div class="modal-body">
-                <div class="setting-group">
-                    <label for="gamePreset">Game Preset:</label>
-                    <select id="gamePreset">
-                        <option value="custom">Custom Settings</option>
-                    </select>
-                    <div class="preset-description" id="presetDescription">Your own custom timer settings</div>
-                </div>
+                <p class="sheet-note" id="settingsNote">Applying restarts the clocks. Names, colours and turn order are kept.</p>
+                <p class="sheet-error" id="settingsError" role="alert"></p>
 
-                
-                <div class="setting-group">
-                    <label for="bankTimeMinutes">Bank Time (minutes):</label>
-                    <input type="number" id="bankTimeMinutes" min="1" max="180" value="30">
-                </div>
-                
-                <div class="setting-group">
-                    <label for="turnTimeSeconds">Time per Turn (seconds):</label>
-                    <input type="number" id="turnTimeSeconds" min="10" max="600" value="60">
-                </div>
-                
-                <div class="setting-group">
-                    <label for="teamBankMinutes">Team Bank Time (minutes):</label>
-                    <input type="number" id="teamBankMinutes" min="0" max="60" value="10">
-                </div>
-                
-                <div class="setting-group">
-                    <label>
-                        <input type="checkbox" id="enableTurnTime" checked>
-                        Enable per-turn time limit
-                    </label>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button id="applySettings" class="apply-btn">Apply Settings</button>
-            </div>
-        </div>
-    </div>
+                <div class="divider-ornament" aria-hidden="true"><span></span></div>
 
-    <!-- Turn Order Modal -->
-    <div id="turnOrderModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2>Manage Players & Turn Order</h2>
-                <span id="closeTurnOrderModal" class="close">&times;</span>
-            </div>
-            <div class="modal-body">
-                <div class="player-management-section">
-                    <h3>Player Count</h3>
-                    <div class="player-count-controls">
-                        <button id="removePlayer" class="player-count-btn">- Remove Player</button>
-                        <span id="currentPlayerCount">4</span>
-                        <button id="addPlayer" class="player-count-btn">+ Add Player</button>
+                <div class="field">
+                    <div class="etched field-label">At the table</div>
+                    <div class="switch-row">
+                        <label for="tableMode">
+                            <span class="switch-title">Face each seat</span>
+                            <span class="field-hint">Turns the top row upside down, so a tablet in the middle of the table reads from both sides.</span>
+                        </label>
+                        <input type="checkbox" id="tableMode" class="switch">
                     </div>
-                </div>
-                
-                <div class="turn-order-section">
-                    <h3>Turn Order & Colors</h3>
-                    <p>Drag players to reorder them. The top player will go next.</p>
-                    <div id="turnOrderList" class="turn-order-list">
-                        <!-- Player order items will be dynamically generated here -->
+                    <div class="switch-row">
+                        <label for="soundOn">
+                            <span class="switch-title">Sound and vibration</span>
+                            <span class="field-hint">A chime when turn time runs out, and ticks in the last ten seconds of a bank.</span>
+                        </label>
+                        <input type="checkbox" id="soundOn" class="switch" checked>
                     </div>
+                    <p class="field-hint keys">Keyboard: <kbd>Space</kbd> start or end turn, <kbd>P</kbd> pause, <kbd>T</kbd> team bank, <kbd>U</kbd> undo.</p>
                 </div>
             </div>
-            <div class="modal-footer">
-                <button id="applyTurnOrder" class="apply-btn">Apply Changes</button>
+            <footer class="sheet-foot">
+                <button class="btn-stone" value="cancel" type="submit">Cancel</button>
+                <button id="applySettings" class="btn-gilded" value="apply" type="submit">Apply settings</button>
+            </footer>
+        </form>
+    </dialog>
+
+    <!-- Players / turn order dialog -->
+    <dialog id="turnOrderModal" class="sheet" aria-labelledby="playersTitle">
+        <form method="dialog" class="sheet-inner">
+            <header class="sheet-head">
+                <div>
+                    <div class="etched">The table</div>
+                    <h2 id="playersTitle">Players and turn order</h2>
+                </div>
+                <button class="btn-round" value="cancel" type="submit" aria-label="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+            </header>
+            <div class="sheet-body">
+                <p class="field-hint">Turns go top to bottom, then back to the top. Drag the handle to reorder. <span id="currentPlayerCount">4</span> of 12 seats.</p>
+                <ol id="turnOrderList" class="roster"></ol>
+                <button id="addPlayer" class="btn-stone add-player" type="button"><svg aria-hidden="true"><use href="#i-plus"/></svg><span>Add player</span></button>
             </div>
-        </div>
-    </div>
+            <footer class="sheet-foot">
+                <button class="btn-stone" value="cancel" type="submit">Cancel</button>
+                <button id="applyTurnOrder" class="btn-gilded" value="apply" type="submit">Save players</button>
+            </footer>
+        </form>
+    </dialog>
+
+    <!-- Confirm dialog -->
+    <dialog id="confirmModal" class="sheet sheet-small" aria-labelledby="confirmTitle">
+        <form method="dialog" class="sheet-inner">
+            <div class="sheet-body confirm-body">
+                <h2 id="confirmTitle">Are you sure?</h2>
+                <p id="confirmText" class="muted"></p>
+            </div>
+            <footer class="sheet-foot">
+                <button class="btn-stone" value="cancel" type="submit">Cancel</button>
+                <button class="btn-gilded" value="ok" type="submit" id="confirmOk">Confirm</button>
+            </footer>
+        </form>
+    </dialog>
+
+    <!-- Game over dialog -->
+    <dialog id="gameOverModal" class="sheet sheet-small" aria-labelledby="gameOverTitle">
+        <form method="dialog" class="sheet-inner">
+            <div class="sheet-body gameover-body">
+                <svg class="gameover-sigil" aria-hidden="true"><use href="#i-crown"/></svg>
+                <div class="etched" id="gameOverKicker">Game over</div>
+                <h2 id="gameOverTitle">Game over</h2>
+                <p id="gameOverText" class="muted"></p>
+                <div id="gameOverBars" class="bars"></div>
+            </div>
+            <footer class="sheet-foot">
+                <button class="btn-stone" value="stats" type="submit">See statistics</button>
+                <button class="btn-gilded" value="new" type="submit">New game</button>
+            </footer>
+        </form>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
     <script src="script.js"></script>
 </body>
