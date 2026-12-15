@@ -4,14 +4,23 @@ A touch-friendly web-based timer application designed for multiplayer board game
 
 ## 🎮 Features
 
-- **2-12 Players**: Support for various group sizes with intelligent grid layouts
+- **2-12 Players**: Tiles size themselves to fill the screen, from a phone to a tablet in the middle of the table
 - **Per-Turn Timers**: Optional time limits for each turn that switch to bank time when expired
 - **Bank Time Management**: Individual time banks that only count down after per-turn time expires
 - **Team Bank Timer**: Shared time pool for rules clarifications and non-player activities
-- **Turn Order Management**: Drag-and-drop turn order customization with clockwise flow
-- **Color Customization**: 12 beautiful gradient colors inspired by classic board game pieces
-- **Touch Optimized**: Large buttons and responsive design perfect for tablets and touch devices
-- **Visual Feedback**: Clear active player indicators, next player arrows, and timer state displays
+- **19 Game Presets**: Brass, Ark Nova, Spirit Island, Twilight Imperium and more
+- **Players and Turn Order**: Rename, recolour, add, remove and drag to reorder (works on touch screens)
+- **Pick Who Goes First**: Before the game starts, tap any seat to make them the first player
+- **Undo**: Ended a turn by mistake? Undo puts the clocks back
+- **Table Mode**: Flips the far side of the board so everyone round the table can read their clock
+- **Sound and Vibration**: A chime when turn time runs out and a tick in the last ten seconds of a bank
+- **Keeps the Screen On**: The screen stays awake while the clocks are running (where the browser supports it)
+- **Statistics**: Every finished game is saved on the device, with turn-by-turn charts and filters by game and player
+- **Keyboard Shortcuts**: Space ends the turn, P pauses, T toggles the team bank, U undoes
+
+## 🎨 Design
+
+"Night Table": deep ink-blue surfaces with a faint pip grid, a coral accent and chunky buttons that press down like game pieces. The active seat lights up in the player's own colour, like the live side of a chess clock. Type is Bricolage Grotesque, Figtree and Space Mono.
 
 ## 🚀 Live Demo
 
@@ -21,10 +30,10 @@ Visit the live application: [https://tdencode.github.io/multitimer](https://tden
 
 ### Quick Start
 1. Open the application in any modern web browser
-2. Configure your game settings using the ⚙️ Settings button
-3. Customize players and turn order using the 🔄 Turn Order button
-4. Tap the active player's tile to start the timer
-5. Tap the same tile again to end the turn and advance to the next player
+2. Pick a game preset or set your own times under Settings
+3. Set names, colours and seating order under Players
+4. Tap the glowing tile to start the game (tap another seat first to change who starts)
+5. Tap the glowing tile again to end the turn and pass to the next player
 
 ### Timer Hierarchy
 - **Turn Timer**: Counts down first (if enabled)
@@ -40,10 +49,10 @@ Visit the live application: [https://tdencode.github.io/multitimer](https://tden
 
 ### Player Management
 - **Add/Remove Players**: Adjust player count during setup
-- **Custom Colors**: Choose from 12 vibrant gradient colors
+- **Custom Colors**: Choose from 12 classic game-piece colours
 - **Name Editing**: Customize player names
 - **Turn Order**: Drag and drop to reorder players
-- **Clockwise Flow**: Automatic clockwise turn progression
+- **Turn Flow**: Turns follow the order in the Players list, skipping anyone out of time
 
 ## 🛠️ Installation & Development
 
@@ -82,7 +91,7 @@ This repository is configured for automatic GitHub Pages deployment. Follow thes
    - Go to your repository settings
    - Scroll to "Pages" section
    - Under "Source", select "GitHub Actions"
-   - The workflow will automatically deploy on every push to main/master
+   - The workflow deploys on every push to main/master (pull requests don't deploy)
 
 3. **Access Your Site**:
    - Your timer will be available at: `https://tdencode.github.io/multitimer`
@@ -112,8 +121,8 @@ If you prefer manual deployment:
 
 The application is built with pure HTML, CSS, and JavaScript, making it easy to customize:
 
-- **Colors**: Modify the `boardgameColors` array in `script.js`
-- **Layout**: Adjust grid layouts in `styles.css`
+- **Colors**: Modify the `PLAYER_COLORS` array in `script.js`
+- **Presets**: Add games to `GAME_PRESETS` in `script.js`
 - **Features**: Add new functionality in `script.js`
 - **Styling**: Update appearance in `styles.css`
 
