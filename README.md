@@ -18,6 +18,10 @@ A touch-friendly web-based timer application designed for multiplayer board game
 - **Statistics**: Every finished game is saved on the device, with turn-by-turn charts and filters by game and player
 - **Keyboard Shortcuts**: Space ends the turn, P pauses, T toggles the team bank, U undoes
 
+## 🎨 Design
+
+"Night Table": deep ink-blue surfaces with a faint pip grid, a coral accent and chunky buttons that press down like game pieces. The active seat lights up in the player's own colour, like the live side of a chess clock. Type is Bricolage Grotesque, Figtree and Space Mono.
+
 ## 🚀 Live Demo
 
 Visit the live application: [https://tdencode.github.io/multitimer](https://tdencode.github.io/multitimer)

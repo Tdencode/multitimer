@@ -110,7 +110,7 @@ function readableOn(hex) {
     const n = parseInt(String(hex).replace('#', ''), 16);
     const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
     const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
-    return lum > 0.6 ? '#1c1304' : '#ffffff';
+    return lum > 0.6 ? '#11152b' : '#ffffff';
 }
 
 const colorByHex = (hex) => PLAYER_COLORS.find((c) => c.hex.toLowerCase() === String(hex).toLowerCase());
@@ -994,7 +994,7 @@ class BoardGameTimer {
                     <button type="button" class="grip" aria-label="Move ${escapeHtml(p.name)}. Use the arrow keys or drag."><svg aria-hidden="true"><use href="#i-grip"/></svg></button>
                     <button type="button" class="swatch-btn" aria-label="Colour for ${escapeHtml(p.name)}" aria-expanded="false"></button>
                     <div class="roster-main">
-                        <input class="input-stone name-input" type="text" value="${escapeHtml(p.name)}" maxlength="12" aria-label="Name for seat ${i + 1}" autocomplete="off">
+                        <input class="input name-input" type="text" value="${escapeHtml(p.name)}" maxlength="12" aria-label="Name for seat ${i + 1}" autocomplete="off">
                         <div class="roster-sub"><span class="pos">${escapeHtml(pos)}</span></div>
                     </div>
                     <div class="roster-bank" aria-label="Bank time">
@@ -1189,7 +1189,7 @@ class BoardGameTimer {
         const bankBtn = $('teamBankBtn');
         bankBtn.disabled = this.isFinished || (this.teamBankTime <= 0 && !this.isUsingTeamBank);
         bankBtn.textContent = this.isUsingTeamBank ? 'Stop team bank' : (this.teamBankTime <= 0 ? 'Team bank empty' : 'Use team bank');
-        bankBtn.classList.toggle('is-ember', this.isUsingTeamBank);
+        bankBtn.classList.toggle('is-live', this.isUsingTeamBank);
         $('teamBankHint').textContent = this.isUsingTeamBank
             ? 'Running. Player clocks are on hold.'
             : 'Shared time for rules and table talk';
@@ -1514,7 +1514,7 @@ class BoardGameTimer {
         const dim = filter !== 'all' && name !== filter;
         return `<div style="${dim ? 'opacity:.4' : ''}">
             <div class="bar-row-label"><span>${escapeHtml(name)}</span><b>${escapeHtml(value)}</b></div>
-            <div class="bar-track"><div class="bar-fill" style="width:${clamp(fraction, 0, 1) * 100}%;--c:${escapeHtml(color || '#d7a03a')}"></div></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${clamp(fraction, 0, 1) * 100}%;--c:${escapeHtml(color || '#ff6b4a')}"></div></div>
         </div>`;
     }
 
