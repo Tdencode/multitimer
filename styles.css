@@ -539,6 +539,16 @@ select.input {
 .player.is-active.is-critical .player-clock { color: inherit; }
 .player.is-active.is-critical { box-shadow: 0 0 0 4px var(--danger), 0 6px 0 color-mix(in srgb, var(--pc) 50%, #000), 0 0 60px -6px var(--danger-glow); }
 
+/* Per-turn limit on: turn clock up top, bank below */
+.player.is-turn-first .turn-text { font-size: 1rem; min-width: 6.2rem; }
+.player.is-turn-first.is-low .player-clock,
+.player.is-turn-first.is-critical .player-clock { color: inherit; animation: none; }
+.player.is-turn-first.is-low .turn-text { color: var(--sun); opacity: 1; }
+.player.is-turn-first.is-critical .turn-text { color: var(--danger); opacity: 1; }
+.player.is-active.is-turn-first.is-low .turn-text,
+.player.is-active.is-turn-first.is-critical .turn-text { color: inherit; opacity: 1; }
+.player.is-turn-first.is-turn-low .player-clock { animation: pulse-text 1s ease-in-out infinite; }
+
 /* Out of time */
 .player.is-out { filter: grayscale(0.9) brightness(0.6); opacity: 0.7; }
 .player.is-out .chip { color: var(--danger); border-color: rgba(255, 92, 122, 0.4); }
@@ -555,6 +565,7 @@ select.input {
 .players.is-compact .player-hint { display: none; }
 .players.is-compact .seat { width: 24px; height: 24px; font-size: 0.74rem; }
 .players.is-compact .turn-text { min-width: 4.6rem; font-size: 0.82rem; }
+.players.is-compact .player.is-turn-first .turn-text { min-width: 5.4rem; font-size: 0.88rem; }
 .players.is-compact .chip { padding: 3px 8px; font-size: 0.62rem; }
 
 /* ─── Dock ──────────────────────────────────────────────────────────────── */
