@@ -860,6 +860,31 @@ select.input {
 .palette button.is-taken { opacity: 0.3; }
 .add-player { align-self: flex-start; }
 
+/* Extra time picker */
+.pick-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+.pick {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 99px;
+    font: inherit;
+    font-weight: 700;
+    color: var(--text);
+    background: var(--surface-raised);
+    border: 1px solid var(--line-strong);
+    box-shadow: 0 3px 0 var(--shadow-key);
+    cursor: pointer;
+    transition: transform 120ms, background 160ms;
+}
+.pick:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--shadow-key); }
+.pick[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: transparent; box-shadow: 0 3px 0 var(--accent-deep); }
+.pick-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--pc); }
+.pick-player[aria-pressed="true"] { background: var(--pc); color: var(--on-pc); box-shadow: 0 3px 0 color-mix(in srgb, var(--pc) 50%, #000); }
+.pick-player[aria-pressed="true"] .pick-dot { background: var(--on-pc); }
+#extraTimeOk { white-space: normal; text-align: center; }
+
 .confirm-body { text-align: center; padding-top: 26px; }
 .confirm-body h2 { font-size: 1.45rem; }
 .confirm-body p { margin: 0; }

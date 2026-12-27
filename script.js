@@ -301,6 +301,15 @@ class BoardGameTimer {
         $('undoBtn').addEventListener('click', () => this.undoTurn());
         $('finishBtn').addEventListener('click', () => this.finishGameManually());
         $('resetBtn').addEventListener('click', () => this.resetTimer());
+        $('extraTimeBtn').addEventListener('click', () => this.openExtraTime());
+        $('extraTimePlayers').addEventListener('click', (e) => {
+            const btn = e.target.closest('.pick');
+            if (btn) { this.extraTime.playerId = Number(btn.dataset.id); this.renderExtraTime(); }
+        });
+        $('extraTimeAmounts').addEventListener('click', (e) => {
+            const btn = e.target.closest('.pick');
+            if (btn) { this.extraTime.seconds = Number(btn.dataset.seconds); this.renderExtraTime(); }
+        });
 
         $('teamBankBtn').addEventListener('click', () => this.toggleTeamBank());
         $('teamBankPlusBtn').addEventListener('click', () => this.adjustTeamBank(60));
@@ -611,6 +620,69 @@ class BoardGameTimer {
             player.bankTime = Math.max(0, player.bankTime + seconds);
             this.updateDisplay();
         }
+    }
+
+    /* ── Extra time by table vote ───────────────────────────────────────── */
+
+    openExtraTime() {
+        if (this.isFinished) return;
+        const inPlay = this.players.filter((p) => !p.isEliminated);
+        if (!inPlay.length) return;
+        const current = this.players[this.currentPlayerIndex];
+        const wasTicking = this.isTicking;
+        if (wasTicking) this.pauseTimer();
+        this.extraTime = {
+            playerId: current && !current.isEliminated ? current.id : inPlay[0].id,
+            seconds: this.extraTime?.seconds || 60
+        };
+        this.renderExtraTime();
+        const dialog = $('extraTimeModal');
+        dialog.returnValue = '';
+        dialog.addEventListener('close', () => {
+            if (dialog.returnValue === 'ok') this.giveExtraTime(this.extraTime.playerId, this.extraTime.seconds);
+            if (wasTicking && !this.isFinished && this.isPaused) this.resume();
+        }, { once: true });
+        dialog.showModal();
+    }
+
+    renderExtraTime() {
+        const { playerId, seconds } = this.extraTime;
+        $('extraTimePlayers').innerHTML = this.players
+            .filter((p) => !p.isEliminated)
+            .map((p) => `<button type="button" class="pick pick-player" data-id="${p.id}" aria-pressed="${p.id === playerId}" style="--pc:${escapeHtml(p.customColor)};--on-pc:${readableOn(p.customColor)}"><span class="pick-dot" aria-hidden="true"></span>${escapeHtml(p.name)}</button>`)
+            .join('');
+        $('extraTimeAmounts').querySelectorAll('.pick').forEach((btn) => {
+            btn.setAttribute('aria-pressed', String(Number(btn.dataset.seconds) === seconds));
+        });
+        const player = this.players.find((p) => p.id === playerId);
+        $('extraTimeOk').textContent = player
+            ? `Everyone agrees: +${seconds / 60} min for ${player.name}`
+            : 'Everyone agrees';
+    }
+
+    giveExtraTime(playerId, seconds) {
+        const player = this.players.find((p) => p.id === playerId);
+        if (!player || player.isEliminated || !(seconds > 0)) return;
+        player.bankTime += seconds;
+
+        // Count it as starting time so the stats don't show it as time saved.
+        const gp = this.currentGame.players.find((g) => g.id === playerId);
+        if (gp) gp.initialBankTime += seconds;
+
+        // Keep the extra time if the last turn is undone.
+        if (this.undoSnapshot) {
+            try {
+                const snap = JSON.parse(this.undoSnapshot);
+                const sp = snap.players.find((p) => p.id === playerId);
+                if (sp) sp.bankTime += seconds;
+                const sg = snap.currentGame?.players?.find((g) => g.id === playerId);
+                if (sg) sg.initialBankTime += seconds;
+                this.undoSnapshot = JSON.stringify(snap);
+            } catch { /* keep the old snapshot */ }
+        }
+
+        this.toast(`${player.name} gets ${seconds / 60} more ${seconds === 60 ? 'minute' : 'minutes'}.`);
+        this.updateDisplay();
     }
 
     /* ── Reset and finish ───────────────────────────────────────────────── */
@@ -1209,6 +1281,7 @@ class BoardGameTimer {
         main.classList.toggle('is-paused', this.isRunning && this.isPaused && !this.isFinished);
         $('undoBtn').disabled = !this.undoSnapshot || this.isFinished || this.isUsingTeamBank;
         $('finishBtn').disabled = this.isFinished || !this.currentGame.startTime;
+        $('extraTimeBtn').disabled = this.isFinished;
 
         this.updatePlayers();
     }
