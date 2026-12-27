@@ -1105,6 +1105,7 @@ class BoardGameTimer {
         this.tiles = [...container.children].map((el) => ({
             el,
             chip: el.querySelector('.chip'),
+            label: el.querySelector('.clock-label'),
             clock: el.querySelector('.player-clock'),
             fill: el.querySelector('.turn-fill'),
             turnText: el.querySelector('.turn-text'),
@@ -1240,17 +1241,33 @@ class BoardGameTimer {
             cls.toggle('is-critical', !p.isEliminated && p.bankTime <= 15);
             cls.toggle('can-pick', canPick);
 
-            tile.clock.textContent = formatClock(p.bankTime);
+            // With a per-turn limit, the turn clock is the big number and the
+            // bank sits underneath. Once turn time runs out the bank is what's
+            // draining, so it takes the big number back.
+            const turnMode = this.settings.enableTurnTime && p.turnTime !== null && !p.isEliminated;
+            const turnFirst = turnMode && !overtime;
+            cls.toggle('is-turn-first', turnFirst);
+            cls.toggle('is-turn-low', turnFirst && active && this.isRunning && p.turnTime > 0 && p.turnTime <= 5);
 
-            // Meter: turn allowance when it's on, otherwise the bank itself.
-            let fill, text;
-            if (p.turnTime !== null && this.settings.enableTurnTime) {
+            let label, big, fill, text;
+            if (turnFirst) {
+                label = 'Turn';
+                big = formatClock(p.turnTime);
                 fill = p.turnTime / turnLimit;
-                text = overtime ? `+${formatClock(Math.max(0, this.turnElapsed - turnLimit))}` : `Turn ${formatClock(p.turnTime)}`;
+                text = `Bank ${formatClock(p.bankTime)}`;
+            } else if (turnMode) {
+                label = 'Bank';
+                big = formatClock(p.bankTime);
+                fill = 0;
+                text = `Over +${formatClock(Math.max(0, this.turnElapsed - turnLimit))}`;
             } else {
+                label = 'Bank';
+                big = formatClock(p.bankTime);
                 fill = p.bankTime / Math.max(fullBank, p.bankTime, 1);
                 text = active && this.isRunning ? `Turn ${formatClock(this.turnElapsed)}` : `${Math.round(fill * 100)}% left`;
             }
+            if (tile.label.textContent !== label) tile.label.textContent = label;
+            tile.clock.textContent = big;
             tile.fill.style.transform = `scaleX(${clamp(fill, 0, 1)})`;
             tile.turnText.textContent = text;
 
@@ -1274,7 +1291,7 @@ class BoardGameTimer {
 
             tile.el.setAttribute('role', active || canPick ? 'button' : 'group');
             tile.el.tabIndex = active || canPick ? 0 : -1;
-            tile.el.setAttribute('aria-label', `${p.name}, ${formatClock(p.bankTime)} in the bank${chip ? `, ${chip}` : ''}${hint ? `. ${hint}` : ''}`);
+            tile.el.setAttribute('aria-label', `${p.name}, ${turnFirst ? `${formatClock(p.turnTime)} of turn time, ` : ''}${formatClock(p.bankTime)} in the bank${chip ? `, ${chip}` : ''}${hint ? `. ${hint}` : ''}`);
         });
     }
 
