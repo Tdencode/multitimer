@@ -43,6 +43,7 @@
             <symbol id="i-grip" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></g></symbol>
             <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
             <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+            <symbol id="i-time-plus" viewBox="0 0 24 24"><path d="M20.5 11.5A8.5 8.5 0 1 0 12 20.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 7v5l3 2M19 15v6M16 18h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
             <symbol id="i-crown" viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
         </defs>
     </svg>
@@ -91,6 +92,7 @@
         <footer class="dock" aria-label="Game controls">
             <button id="resetBtn" class="btn-secondary dock-btn" type="button" title="Reset the clocks"><svg aria-hidden="true"><use href="#i-reset"/></svg><span>Reset</span></button>
             <button id="undoBtn" class="btn-secondary dock-btn" type="button" title="Undo last turn (U)" disabled><svg aria-hidden="true"><use href="#i-undo"/></svg><span>Undo turn</span></button>
+            <button id="extraTimeBtn" class="btn-secondary dock-btn" type="button" title="Give a player extra time"><svg aria-hidden="true"><use href="#i-time-plus"/></svg><span>Extra time</span></button>
             <button id="pauseBtn" class="btn-primary dock-main" type="button" title="Start or pause (P)"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Start game</span></button>
             <button id="finishBtn" class="btn-secondary dock-btn" type="button" title="Finish and save the game"><svg aria-hidden="true"><use href="#i-flag"/></svg><span>Finish</span></button>
         </footer>
@@ -255,6 +257,39 @@
             <footer class="sheet-foot">
                 <button class="btn-secondary" value="cancel" type="submit">Cancel</button>
                 <button id="applyTurnOrder" class="btn-primary" value="apply" type="submit">Save players</button>
+            </footer>
+        </form>
+    </dialog>
+
+    <!-- Extra time dialog -->
+    <dialog id="extraTimeModal" class="sheet sheet-small" aria-labelledby="extraTimeTitle">
+        <form method="dialog" class="sheet-inner">
+            <header class="sheet-head">
+                <div>
+                    <div class="eyebrow">Table vote</div>
+                    <h2 id="extraTimeTitle">Give extra time</h2>
+                </div>
+                <button class="btn-round" value="cancel" type="submit" aria-label="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+            </header>
+            <div class="sheet-body">
+                <div class="field">
+                    <span class="field-label eyebrow" id="extraTimeWhoLabel">Who gets it</span>
+                    <div id="extraTimePlayers" class="pick-grid" role="group" aria-labelledby="extraTimeWhoLabel"></div>
+                </div>
+                <div class="field">
+                    <span class="field-label eyebrow" id="extraTimeAmountLabel">How much</span>
+                    <div id="extraTimeAmounts" class="pick-grid" role="group" aria-labelledby="extraTimeAmountLabel">
+                        <button type="button" class="pick" data-seconds="60">+1 min</button>
+                        <button type="button" class="pick" data-seconds="120">+2 min</button>
+                        <button type="button" class="pick" data-seconds="300">+5 min</button>
+                        <button type="button" class="pick" data-seconds="600">+10 min</button>
+                    </div>
+                </div>
+                <p class="sheet-note">Only add time when everyone at the table agrees. The clocks wait while this is open.</p>
+            </div>
+            <footer class="sheet-foot">
+                <button class="btn-secondary" value="cancel" type="submit">Cancel</button>
+                <button id="extraTimeOk" class="btn-primary" value="ok" type="submit">Everyone agrees</button>
             </footer>
         </form>
     </dialog>

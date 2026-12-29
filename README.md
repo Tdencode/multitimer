@@ -12,6 +12,7 @@ A touch-friendly web-based timer application designed for multiplayer board game
 - **Players and Turn Order**: Rename, recolour, add, remove and drag to reorder (works on touch screens)
 - **Pick Who Goes First**: Before the game starts, tap any seat to make them the first player
 - **Undo**: Ended a turn by mistake? Undo puts the clocks back
+- **Extra Time by Table Vote**: Give any player 1, 2, 5 or 10 more minutes of bank, behind a confirm step so it can't be tapped by accident
 - **Table Mode**: Flips the far side of the board so everyone round the table can read their clock
 - **Sound and Vibration**: A chime when turn time runs out and a tick in the last ten seconds of a bank
 - **Keeps the Screen On**: The screen stays awake while the clocks are running (where the browser supports it)
