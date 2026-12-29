@@ -33,27 +33,30 @@ const PLAYER_COLORS = [
 ];
 
 // Presets based on the BGG top games, with roughly 30% of play time as bank.
+// None of them turn on the team bank: it's opt-in from Setup.
 const GAME_PRESETS = {
     'custom': { name: 'Custom', description: 'Your own settings' },
-    'brass-birmingham': { name: 'Brass: Birmingham', playerCount: 4, bankTimeMinutes: 7, turnTimeSeconds: 30, teamBankMinutes: 5, enableTurnTime: true, description: '90min • 2-4 players • Heavy strategy' },
-    'pandemic-legacy': { name: 'Pandemic Legacy: Season 1', playerCount: 4, bankTimeMinutes: 5, turnTimeSeconds: 20, teamBankMinutes: 3, enableTurnTime: true, description: '60min • 2-4 players • Cooperative legacy' },
-    'ark-nova': { name: 'Ark Nova', playerCount: 3, bankTimeMinutes: 12, turnTimeSeconds: 45, teamBankMinutes: 8, enableTurnTime: true, description: '120min • 1-4 players • Zoo building' },
-    'gloomhaven': { name: 'Gloomhaven', playerCount: 4, bankTimeMinutes: 9, turnTimeSeconds: 60, teamBankMinutes: 8, enableTurnTime: true, description: '120min • 1-4 players • Tactical RPG' },
-    'dune-imperium': { name: 'Dune: Imperium', playerCount: 4, bankTimeMinutes: 7, turnTimeSeconds: 30, teamBankMinutes: 5, enableTurnTime: true, description: '90min • 1-4 players • Worker placement' },
-    'twilight-imperium': { name: 'Twilight Imperium 4E', playerCount: 6, bankTimeMinutes: 24, turnTimeSeconds: 480, teamBankMinutes: 20, enableTurnTime: true, description: '8hrs • 3-6 players • Epic space opera' },
-    'terraforming-mars': { name: 'Terraforming Mars', playerCount: 4, bankTimeMinutes: 7, turnTimeSeconds: 30, teamBankMinutes: 5, enableTurnTime: true, description: '90min • 1-5 players • Engine building' },
-    'war-of-the-ring': { name: 'War of the Ring 2E', playerCount: 2, bankTimeMinutes: 14, turnTimeSeconds: 90, teamBankMinutes: 10, enableTurnTime: true, description: '3hrs • 2 players • Epic LOTR warfare' },
-    'star-wars-rebellion': { name: 'Star Wars: Rebellion', playerCount: 2, bankTimeMinutes: 14, turnTimeSeconds: 90, teamBankMinutes: 10, enableTurnTime: true, description: '3hrs • 2-4 players • Asymmetric strategy' },
-    'through-the-ages': { name: 'Through the Ages', playerCount: 3, bankTimeMinutes: 12, turnTimeSeconds: 45, teamBankMinutes: 8, enableTurnTime: true, description: '2hrs • 2-4 players • Civilization' },
-    'spirit-island': { name: 'Spirit Island', playerCount: 3, bankTimeMinutes: 9, turnTimeSeconds: 60, teamBankMinutes: 6, enableTurnTime: true, description: '90min • 1-4 players • Cooperative defense' },
-    'great-western-trail': { name: 'Great Western Trail', playerCount: 3, bankTimeMinutes: 8, turnTimeSeconds: 25, teamBankMinutes: 5, enableTurnTime: true, description: '75min • 2-4 players • Deck building' },
-    'wingspan': { name: 'Wingspan', playerCount: 3, bankTimeMinutes: 7, turnTimeSeconds: 30, teamBankMinutes: 5, enableTurnTime: true, description: '70min • 1-5 players • Engine building' },
-    'gaia-project': { name: 'Gaia Project', playerCount: 3, bankTimeMinutes: 10, turnTimeSeconds: 50, teamBankMinutes: 7, enableTurnTime: true, description: '100min • 1-4 players • Terra Mystica successor' },
-    'azul': { name: 'Azul', playerCount: 3, bankTimeMinutes: 3, turnTimeSeconds: 12, teamBankMinutes: 2, enableTurnTime: true, description: '30min • 2-4 players • Tile placement' },
-    '7-wonders-duel': { name: '7 Wonders Duel', playerCount: 2, bankTimeMinutes: 5, turnTimeSeconds: 20, teamBankMinutes: 2, enableTurnTime: true, description: '30min • 2 players • Card drafting' },
-    'the-crew': { name: 'The Crew: Mission Deep Sea', playerCount: 4, bankTimeMinutes: 2, turnTimeSeconds: 10, teamBankMinutes: 1, enableTurnTime: true, description: '20min • 2-5 players • Cooperative tricks' },
-    'ra': { name: 'Ra', playerCount: 4, bankTimeMinutes: 5, turnTimeSeconds: 20, teamBankMinutes: 3, enableTurnTime: true, description: '60min • 3-5 players • Auction' },
-    'crokinole': { name: 'Crokinole', playerCount: 4, bankTimeMinutes: 2, turnTimeSeconds: 15, teamBankMinutes: 2, enableTurnTime: true, description: '30min • 2-4 players • Dexterity' }
+    'scrabble': { name: 'Scrabble', playerCount: 2, bankTimeMinutes: 25, turnTimeSeconds: 60, teamBankMinutes: 0, enableTurnTime: false, description: '50min • 2-4 players • Word game, tournament clock' },
+    'chess-clock': { name: 'Chess clock', playerCount: 2, bankTimeMinutes: 10, turnTimeSeconds: 60, teamBankMinutes: 0, enableTurnTime: false, description: '2 players • Ten minutes each, no turn limit' },
+    'brass-birmingham': { name: 'Brass: Birmingham', playerCount: 4, bankTimeMinutes: 7, turnTimeSeconds: 30, teamBankMinutes: 0, enableTurnTime: true, description: '90min • 2-4 players • Heavy strategy' },
+    'pandemic-legacy': { name: 'Pandemic Legacy: Season 1', playerCount: 4, bankTimeMinutes: 5, turnTimeSeconds: 20, teamBankMinutes: 0, enableTurnTime: true, description: '60min • 2-4 players • Cooperative legacy' },
+    'ark-nova': { name: 'Ark Nova', playerCount: 3, bankTimeMinutes: 12, turnTimeSeconds: 45, teamBankMinutes: 0, enableTurnTime: true, description: '120min • 1-4 players • Zoo building' },
+    'gloomhaven': { name: 'Gloomhaven', playerCount: 4, bankTimeMinutes: 9, turnTimeSeconds: 60, teamBankMinutes: 0, enableTurnTime: true, description: '120min • 1-4 players • Tactical RPG' },
+    'dune-imperium': { name: 'Dune: Imperium', playerCount: 4, bankTimeMinutes: 7, turnTimeSeconds: 30, teamBankMinutes: 0, enableTurnTime: true, description: '90min • 1-4 players • Worker placement' },
+    'twilight-imperium': { name: 'Twilight Imperium 4E', playerCount: 6, bankTimeMinutes: 24, turnTimeSeconds: 480, teamBankMinutes: 0, enableTurnTime: true, description: '8hrs • 3-6 players • Epic space opera' },
+    'terraforming-mars': { name: 'Terraforming Mars', playerCount: 4, bankTimeMinutes: 7, turnTimeSeconds: 30, teamBankMinutes: 0, enableTurnTime: true, description: '90min • 1-5 players • Engine building' },
+    'war-of-the-ring': { name: 'War of the Ring 2E', playerCount: 2, bankTimeMinutes: 14, turnTimeSeconds: 90, teamBankMinutes: 0, enableTurnTime: true, description: '3hrs • 2 players • Epic LOTR warfare' },
+    'star-wars-rebellion': { name: 'Star Wars: Rebellion', playerCount: 2, bankTimeMinutes: 14, turnTimeSeconds: 90, teamBankMinutes: 0, enableTurnTime: true, description: '3hrs • 2-4 players • Asymmetric strategy' },
+    'through-the-ages': { name: 'Through the Ages', playerCount: 3, bankTimeMinutes: 12, turnTimeSeconds: 45, teamBankMinutes: 0, enableTurnTime: true, description: '2hrs • 2-4 players • Civilization' },
+    'spirit-island': { name: 'Spirit Island', playerCount: 3, bankTimeMinutes: 9, turnTimeSeconds: 60, teamBankMinutes: 0, enableTurnTime: true, description: '90min • 1-4 players • Cooperative defense' },
+    'great-western-trail': { name: 'Great Western Trail', playerCount: 3, bankTimeMinutes: 8, turnTimeSeconds: 25, teamBankMinutes: 0, enableTurnTime: true, description: '75min • 2-4 players • Deck building' },
+    'wingspan': { name: 'Wingspan', playerCount: 3, bankTimeMinutes: 7, turnTimeSeconds: 30, teamBankMinutes: 0, enableTurnTime: true, description: '70min • 1-5 players • Engine building' },
+    'gaia-project': { name: 'Gaia Project', playerCount: 3, bankTimeMinutes: 10, turnTimeSeconds: 50, teamBankMinutes: 0, enableTurnTime: true, description: '100min • 1-4 players • Terra Mystica successor' },
+    'azul': { name: 'Azul', playerCount: 3, bankTimeMinutes: 3, turnTimeSeconds: 12, teamBankMinutes: 0, enableTurnTime: true, description: '30min • 2-4 players • Tile placement' },
+    '7-wonders-duel': { name: '7 Wonders Duel', playerCount: 2, bankTimeMinutes: 5, turnTimeSeconds: 20, teamBankMinutes: 0, enableTurnTime: true, description: '30min • 2 players • Card drafting' },
+    'the-crew': { name: 'The Crew: Mission Deep Sea', playerCount: 4, bankTimeMinutes: 2, turnTimeSeconds: 10, teamBankMinutes: 0, enableTurnTime: true, description: '20min • 2-5 players • Cooperative tricks' },
+    'ra': { name: 'Ra', playerCount: 4, bankTimeMinutes: 5, turnTimeSeconds: 20, teamBankMinutes: 0, enableTurnTime: true, description: '60min • 3-5 players • Auction' },
+    'crokinole': { name: 'Crokinole', playerCount: 4, bankTimeMinutes: 2, turnTimeSeconds: 15, teamBankMinutes: 0, enableTurnTime: true, description: '30min • 2-4 players • Dexterity' }
 };
 
 const LIMITS = {
@@ -193,10 +196,13 @@ class BoardGameTimer {
             playerCount: 4,
             bankTimeMinutes: 30,
             turnTimeSeconds: 60,
-            teamBankMinutes: 10,
+            teamBankMinutes: 0,
             enableTurnTime: true,
             ...(saved?.settings || {})
         };
+        // Version 2 made the team bank opt-in, so older saved setups start
+        // without one.
+        if (saved && saved.v !== 2) this.settings.teamBankMinutes = 0;
         this.prefs = { tableMode: false, sound: true, ...(saved?.prefs || {}) };
         this.feedback.enabled = this.prefs.sound;
         this.title = saved?.title || 'Board Game Timer';
@@ -286,6 +292,7 @@ class BoardGameTimer {
 
     persistSetup() {
         storage.set(STORAGE_KEYS.setup, {
+            v: 2,
             settings: this.settings,
             prefs: this.prefs,
             title: this.title,
@@ -298,10 +305,12 @@ class BoardGameTimer {
 
     bindUi() {
         $('pauseBtn').addEventListener('click', () => this.primaryAction());
-        $('undoBtn').addEventListener('click', () => this.undoTurn());
-        $('finishBtn').addEventListener('click', () => this.finishGameManually());
-        $('resetBtn').addEventListener('click', () => this.resetTimer());
-        $('extraTimeBtn').addEventListener('click', () => this.openExtraTime());
+        $('newGameBtn').addEventListener('click', () => this.primaryAction());
+        $('menuBtn').addEventListener('click', () => this.openMenu());
+        $('undoBtn').addEventListener('click', () => this.fromMenu(() => this.undoTurn()));
+        $('finishBtn').addEventListener('click', () => this.fromMenu(() => this.finishGameManually()));
+        $('resetBtn').addEventListener('click', () => this.fromMenu(() => this.resetTimer()));
+        $('extraTimeBtn').addEventListener('click', () => this.fromMenu(() => this.openExtraTime()));
         $('extraTimePlayers').addEventListener('click', (e) => {
             const btn = e.target.closest('.pick');
             if (btn) { this.extraTime.playerId = Number(btn.dataset.id); this.renderExtraTime(); }
@@ -315,9 +324,18 @@ class BoardGameTimer {
         $('teamBankPlusBtn').addEventListener('click', () => this.adjustTeamBank(60));
         $('teamBankMinusBtn').addEventListener('click', () => this.adjustTeamBank(-60));
 
-        $('settingsBtn').addEventListener('click', () => this.openSettings());
-        $('turnOrderBtn').addEventListener('click', () => this.openTurnOrderModal());
-        $('statsBtn').addEventListener('click', () => this.showStatisticsPage());
+        // Setup, Players and Statistics appear in more than one place.
+        const actions = {
+            settings: () => this.openSettings(),
+            players: () => this.openTurnOrderModal(),
+            stats: () => this.showStatisticsPage()
+        };
+        document.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-action]');
+            if (!btn || !actions[btn.dataset.action]) return;
+            if (btn.closest('#menuModal')) this.fromMenu(actions[btn.dataset.action]);
+            else actions[btn.dataset.action]();
+        });
         $('backToGameBtn').addEventListener('click', () => this.hideStatisticsPage());
         $('clearHistoryBtn').addEventListener('click', () => this.clearHistory());
         $('gameFilter').addEventListener('change', () => this.loadStatisticsData());
@@ -587,14 +605,14 @@ class BoardGameTimer {
     /* ── Team bank ──────────────────────────────────────────────────────── */
 
     toggleTeamBank() {
-        if (this.isFinished) return;
+        if (this.isFinished || !this.hasTeamBank) return;
         if (this.isUsingTeamBank) this.stopTeamBank();
         else this.startTeamBank();
     }
 
     startTeamBank() {
         if (this.teamBankTime <= 0) {
-            this.toast('The team bank is empty. Use + to add time.');
+            this.toast('The team bank is empty. Add time from the menu.');
             return;
         }
         this.tick();
@@ -620,6 +638,24 @@ class BoardGameTimer {
             player.bankTime = Math.max(0, player.bankTime + seconds);
             this.updateDisplay();
         }
+    }
+
+    /* ── Game menu ──────────────────────────────────────────────────────── */
+
+    openMenu() {
+        this.updateDisplay();
+        $('menuModal').showModal();
+    }
+
+    // Close the menu first, so the next dialog opens on its own.
+    fromMenu(action) {
+        const menu = $('menuModal');
+        if (menu.open) menu.close();
+        action();
+    }
+
+    get hasTeamBank() {
+        return this.settings.teamBankMinutes > 0;
     }
 
     /* ── Extra time by table vote ───────────────────────────────────────── */
@@ -769,8 +805,8 @@ class BoardGameTimer {
 
     applyTitle() {
         $('gameTitle').value = this.title;
-        const preset = GAME_PRESETS[this.preset];
-        $('gameSubtitle').textContent = this.preset !== 'custom' && preset ? preset.description : 'Custom game';
+        $('hudTitle').textContent = this.title;
+        $('menuTitle').textContent = this.title;
         document.title = this.title === 'Board Game Timer' ? 'Board Game Timer' : `${this.title} · Board Game Timer`;
     }
 
@@ -1204,8 +1240,8 @@ class BoardGameTimer {
         const container = $('playersContainer');
         const n = this.players.length;
         const W = container.clientWidth || window.innerWidth;
-        const H = container.clientHeight || window.innerHeight * 0.6;
-        const gap = 12;
+        const H = container.clientHeight || window.innerHeight * 0.8;
+        const gap = n === 2 && H > W ? 72 : 12;
         const table = this.prefs.tableMode;
 
         let best = { cols: 1, score: Infinity };
@@ -1225,11 +1261,18 @@ class BoardGameTimer {
         const { cols, rows } = best;
         const tileH = Math.max(120, best.tileH);
         const tileW = best.tileW;
+        const duel = n === 2;
         container.style.setProperty('--cols', cols);
         container.style.setProperty('--row-min', `${Math.max(120, Math.min(tileH, 1000))}px`);
-        const clock = clamp(Math.min(tileW * 0.2, tileH * 0.3), 30, 96);
+        // As big as the tile allows: fit the widest clock text across the
+        // tile, and leave room for the name and the line underneath.
+        const chars = this.settings.bankTimeMinutes >= 60 ? 7 : 5;
+        const fitWidth = (tileW - 40) / (chars * 0.62);
+        const clock = clamp(Math.min(fitWidth, tileH * (duel ? 0.42 : 0.34)), 30, duel ? 220 : 128);
         container.style.setProperty('--clock-size', `${Math.round(clock)}px`);
         container.classList.toggle('is-compact', tileH < 175 || tileW < 230);
+        container.classList.toggle('is-duel', duel);
+        document.body.classList.toggle('duel-stack', duel && cols === 1);
 
         // Table mode: the far half of the board faces the other side of the
         // table. With two rows, seats run left to right along the near row and
@@ -1254,31 +1297,43 @@ class BoardGameTimer {
     }
 
     updateDisplay() {
-        // Team bank
-        const bank = $('teamBank');
-        $('teamBankTime').textContent = formatClock(this.teamBankTime);
-        bank.classList.toggle('is-running', this.isUsingTeamBank && this.isTicking);
-        bank.classList.toggle('is-empty', this.teamBankTime <= 0);
-        const bankBtn = $('teamBankBtn');
-        bankBtn.disabled = this.isFinished || (this.teamBankTime <= 0 && !this.isUsingTeamBank);
-        bankBtn.textContent = this.isUsingTeamBank ? 'Stop team bank' : (this.teamBankTime <= 0 ? 'Team bank empty' : 'Use team bank');
-        bankBtn.classList.toggle('is-live', this.isUsingTeamBank);
-        $('teamBankHint').textContent = this.isUsingTeamBank
-            ? 'Running. Player clocks are on hold.'
-            : 'Shared time for rules and table talk';
+        const s = this.settings;
+        const started = this.isRunning || this.isFinished;
+        document.body.classList.toggle('is-playing', this.isRunning && !this.isFinished);
 
-        // Header
+        // Controls: setup before the first turn, a small bar while playing.
+        $('hudSetup').hidden = started;
+        $('hudPlay').hidden = !this.isRunning || this.isFinished;
+        $('hudDone').hidden = !this.isFinished;
+        $('hudMeta').textContent = [
+            `${this.players.length} players`,
+            `${s.bankTimeMinutes} min each`,
+            s.enableTurnTime ? `${s.turnTimeSeconds % 60 === 0 ? `${s.turnTimeSeconds / 60} min` : `${s.turnTimeSeconds}s`} a turn` : 'no turn limit',
+            this.hasTeamBank ? `${s.teamBankMinutes} min team bank` : null
+        ].filter(Boolean).join(' · ');
+
+        const pause = $('pauseBtn');
+        const paused = this.isRunning && this.isPaused;
+        pause.innerHTML = `<svg aria-hidden="true"><use href="#${paused ? 'i-play' : 'i-pause'}"/></svg>`;
+        pause.setAttribute('aria-label', paused ? 'Resume' : 'Pause');
+        pause.title = paused ? 'Resume (P)' : 'Pause (P)';
+        pause.classList.toggle('is-paused', paused);
+
+        // Team bank: only there when the game has one, and only while it
+        // has time left or is running.
+        const team = $('teamBankBtn');
+        team.hidden = !this.hasTeamBank || (this.teamBankTime <= 0 && !this.isUsingTeamBank);
+        $('teamBankTime').textContent = formatClock(this.teamBankTime);
+        team.classList.toggle('is-live', this.isUsingTeamBank);
+        team.setAttribute('aria-label', this.isUsingTeamBank
+            ? `Stop team bank, ${formatClock(this.teamBankTime)} left`
+            : `Use team bank, ${formatClock(this.teamBankTime)} left`);
+
+        // Menu
         $('gameClock').textContent = formatClock(this.gameElapsed).replace(/^0(\d:)/, '$1');
         $('turnCounter').textContent = this.currentGame.statistics.totalTurns + (this.isFinished ? 0 : 1);
-
-        // Dock
-        const main = $('pauseBtn');
-        let label = 'Pause', icon = 'i-pause';
-        if (this.isFinished) { label = 'New game'; icon = 'i-play'; }
-        else if (!this.isRunning) { label = 'Start game'; icon = 'i-play'; }
-        else if (this.isPaused) { label = 'Resume'; icon = 'i-play'; }
-        main.innerHTML = `<svg aria-hidden="true"><use href="#${icon}"/></svg><span>${label}</span>`;
-        main.classList.toggle('is-paused', this.isRunning && this.isPaused && !this.isFinished);
+        $('menuTeam').hidden = !this.hasTeamBank;
+        $('menuTeamTime').textContent = formatClock(this.teamBankTime);
         $('undoBtn').disabled = !this.undoSnapshot || this.isFinished || this.isUsingTeamBank;
         $('finishBtn').disabled = this.isFinished || !this.currentGame.startTime;
         $('extraTimeBtn').disabled = this.isFinished;
@@ -1334,16 +1389,22 @@ class BoardGameTimer {
                 fill = 0;
                 text = `Over +${formatClock(Math.max(0, this.turnElapsed - turnLimit))}`;
             } else {
+                // No turn limit, like a chess clock: just the bank, plus how
+                // long the current turn has taken.
                 label = 'Bank';
                 big = formatClock(p.bankTime);
-                fill = p.bankTime / Math.max(fullBank, p.bankTime, 1);
-                text = active && this.isRunning ? `Turn ${formatClock(this.turnElapsed)}` : `${Math.round(fill * 100)}% left`;
+                fill = 0;
+                text = active && this.isRunning && !this.isFinished ? `This turn ${formatClock(this.turnElapsed)}` : '';
             }
+            cls.toggle('no-limit', !turnMode);
             if (tile.label.textContent !== label) tile.label.textContent = label;
             tile.clock.textContent = big;
             tile.fill.style.transform = `scaleX(${clamp(fill, 0, 1)})`;
             tile.turnText.textContent = text;
 
+            // Keep words on the tiles to a minimum. The lit tile already says
+            // whose turn it is, and the tap hint goes once everyone has had a turn.
+            const firstRound = this.currentGame.statistics.totalTurns < this.players.length;
             let chip = '', hint = '';
             if (p.isEliminated) {
                 chip = 'Out of time';
@@ -1352,12 +1413,11 @@ class BoardGameTimer {
                 else if (!this.isRunning) { chip = 'Goes first'; hint = 'Tap to start'; }
                 else if (this.isUsingTeamBank) { chip = 'On hold'; hint = 'Team bank running'; }
                 else if (this.isPaused) { chip = 'Paused'; hint = 'Tap to resume'; }
-                else { chip = 'Your turn'; hint = overtime ? 'On the bank · tap to end turn' : 'Tap to end turn'; }
-            } else if (isNext) {
-                chip = 'Next';
-                hint = canPick ? 'Tap to go first instead' : 'Up next';
+                else if (firstRound) { hint = 'Tap when your turn is done'; }
             } else if (canPick) {
-                hint = 'Tap to go first instead';
+                hint = 'Tap to go first';
+            } else if (isNext && this.players.length > 2) {
+                chip = 'Next';
             }
             if (tile.chip.textContent !== chip) tile.chip.textContent = chip;
             if (tile.hint.textContent !== hint) tile.hint.textContent = hint;

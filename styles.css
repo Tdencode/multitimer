@@ -261,84 +261,6 @@ select.input {
     margin: 0 auto;
 }
 
-.topbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    animation: rise-in 520ms var(--ease) both;
-}
-.brand { display: flex; align-items: center; gap: 12px; flex: 1; }
-.brand-sigil { width: 46px; height: 46px; flex: none; color: var(--accent); filter: drop-shadow(0 6px 14px rgba(255, 107, 74, 0.35)); transform: rotate(-6deg); }
-.brand-text { flex: 1; }
-.game-title {
-    display: block;
-    width: 100%;
-    max-width: 22ch;
-    padding: 0 6px;
-    margin-left: -6px;
-    background: transparent;
-    border: 1.5px solid transparent;
-    border-radius: 10px;
-    font-family: var(--font-display);
-    font-size: clamp(1.3rem, 2.4vw + 0.6rem, 2rem);
-    font-weight: 800;
-    letter-spacing: -0.025em;
-    line-height: 1.15;
-    color: var(--text);
-    text-overflow: ellipsis;
-}
-.game-title:hover { border-color: var(--line); }
-.game-title:focus { outline: none; border-color: var(--accent); background: rgba(8, 11, 24, 0.6); }
-.game-meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px 10px;
-    font-size: 0.9rem;
-    font-weight: 500;
-    color: var(--text-dim);
-}
-.game-clock span, #turnCounter { font-family: var(--font-mono); font-weight: 700; font-size: 0.86em; color: var(--text); }
-.meta-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--line-strong); }
-.topbar-actions { display: flex; gap: 8px; flex: none; }
-
-/* ─── Team bank ─────────────────────────────────────────────────────────── */
-.team-bank {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    align-items: center;
-    gap: 12px 18px;
-    padding: 10px 12px 10px 16px;
-    border-radius: 999px;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    box-shadow: 0 14px 30px -22px rgba(0, 0, 0, 0.9);
-    transition: border-color 300ms, box-shadow 300ms, background 300ms;
-    animation: rise-in 520ms var(--ease) 60ms both;
-}
-.team-bank-info { display: flex; align-items: center; gap: 12px; }
-.team-bank-icon { width: 30px; height: 30px; flex: none; color: var(--live); }
-.team-bank-hint { font-size: 0.88rem; color: var(--text-mute); line-height: 1.25; }
-.team-bank-time {
-    font-family: var(--font-mono);
-    font-weight: 700;
-    font-size: clamp(1.6rem, 3vw + 0.6rem, 2.3rem);
-    letter-spacing: -0.02em;
-    color: var(--text);
-    font-variant-numeric: tabular-nums;
-}
-.team-bank-controls { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
-.team-bank-btn { min-width: 11.5rem; }
-.team-bank.is-running {
-    border-color: var(--live);
-    background: color-mix(in srgb, var(--live) 9%, var(--surface));
-    animation: live-pulse 2.4s ease-in-out infinite;
-}
-.team-bank.is-running .team-bank-time { color: var(--live); }
-.team-bank.is-empty .team-bank-time { color: var(--text-mute); }
-.team-bank.is-empty .team-bank-icon { color: var(--text-mute); }
-
 /* ─── Player tiles ──────────────────────────────────────────────────────── */
 .players {
     flex: 1;
@@ -549,6 +471,20 @@ select.input {
 .player.is-active.is-turn-first.is-critical .turn-text { color: inherit; opacity: 1; }
 .player.is-turn-first.is-turn-low .player-clock { animation: pulse-text 1s ease-in-out infinite; }
 
+/* No turn limit: one big clock, no meter */
+.player.no-limit .clock-label,
+.player.no-limit .turn-track { display: none; }
+.player.no-limit .turn-meter { justify-content: flex-start; }
+.player.no-limit .turn-text { text-align: left; min-width: 0; }
+
+/* Two players: a chess clock. Big numbers, no seat badges. */
+.players.is-duel .seat { display: none; }
+.players.is-duel .player { padding: clamp(16px, 3vw, 28px); }
+.players.is-duel .player-inner { justify-content: center; gap: clamp(8px, 2vh, 18px); }
+.players.is-duel .player-clock { letter-spacing: -0.05em; }
+.players.is-duel .player-name { font-size: clamp(1.15rem, 2vw + 0.6rem, 1.8rem); }
+.players.is-duel .turn-text { font-size: 1.05rem; }
+
 /* Out of time */
 .player.is-out { filter: grayscale(0.9) brightness(0.6); opacity: 0.7; }
 .player.is-out .chip { color: var(--danger); border-color: rgba(255, 92, 122, 0.4); }
@@ -568,19 +504,113 @@ select.input {
 .players.is-compact .player.is-turn-first .turn-text { min-width: 5.4rem; font-size: 0.88rem; }
 .players.is-compact .chip { padding: 3px 8px; font-size: 0.62rem; }
 
-/* ─── Dock ──────────────────────────────────────────────────────────────── */
-.dock {
+/* ─── Controls (HUD) ────────────────────────────────────────────────────── */
+.hud {
+    position: relative;
+    z-index: 5;
     display: flex;
     justify-content: center;
-    align-items: center;
-    gap: 10px;
-    padding-bottom: 4px;
     animation: rise-in 520ms var(--ease) 120ms both;
 }
-.dock-main { min-width: 13rem; min-height: 56px; font-size: 1.08rem; padding-inline: 1.8rem; }
-.dock-main svg { width: 20px; height: 20px; }
-.dock-main.is-paused { animation: glow-pulse 2.4s ease-in-out infinite; }
-.dock-btn { min-height: 50px; }
+.hud > [hidden] { display: none !important; }
+
+/* Before the first turn: what's set up, and where to change it */
+.hud-setup {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: min(100%, 720px);
+    padding: 8px 8px 8px 18px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    border: 1px solid var(--line);
+    box-shadow: 0 14px 34px -20px rgba(0, 0, 0, 0.9);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+.hud-summary { flex: 1; min-width: 0; }
+.hud-title {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.05rem;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.hud-meta { font-size: 0.84rem; color: var(--text-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hud-actions { display: flex; gap: 6px; flex: none; }
+.hud-btn { min-height: 44px; padding-inline: 16px; }
+.hud-btn svg { width: 18px; height: 18px; }
+.hud-icon { width: 44px; padding: 0; }
+
+/* While playing: pause, team bank (if any) and the menu, nothing else */
+.hud-play, .hud-done { display: flex; align-items: center; gap: 10px; }
+.hud-round {
+    width: 52px;
+    height: 52px;
+    padding: 0;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--surface-raised) 88%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+.hud-round svg { width: 20px; height: 20px; }
+.hud-round.is-paused { background: var(--accent); color: var(--on-accent); border-color: transparent; box-shadow: 0 3px 0 var(--accent-deep); animation: glow-pulse 2.4s ease-in-out infinite; }
+.hud-team {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 52px;
+    padding: 0 18px;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    background: color-mix(in srgb, var(--surface-raised) 88%, transparent);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 1.05rem;
+    box-shadow: 0 3px 0 var(--shadow-key);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+.hud-team svg { width: 20px; height: 20px; color: var(--live); }
+.hud-team.is-live { background: var(--live); color: #03170e; border-color: transparent; box-shadow: 0 3px 0 var(--live-deep), 0 0 28px -6px var(--live-glow); }
+.hud-team.is-live svg { color: inherit; }
+.hud-team[hidden] { display: none; }
+
+/* Two players stacked: the controls sit on the line between them */
+body.duel-stack .hud { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: calc(100% - 28px); animation: none; }
+body.duel-stack .players { gap: 72px; }
+body.duel-stack .hud-setup { width: min(100%, 560px); }
+
+/* ─── Game menu ─────────────────────────────────────────────────────────── */
+.menu-list { gap: 4px; padding: 10px 12px 16px; }
+.menu-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    min-height: 52px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
+    color: var(--text);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.02rem;
+    text-align: left;
+}
+.menu-item > svg { width: 22px; height: 22px; flex: none; color: var(--text-dim); }
+button.menu-item:hover:not(:disabled) { background: var(--surface-raised); }
+.menu-item:disabled { opacity: 0.4; cursor: not-allowed; }
+.menu-item.is-danger, .menu-item.is-danger > svg { color: var(--danger); }
+.menu-team > span { flex: 1; }
+.menu-team b { font-family: var(--font-mono); margin-left: 6px; }
+.menu-team[hidden] { display: none; }
+.menu-sep { height: 1px; margin: 6px 4px; background: var(--line); }
 
 /* ─── Statistics ────────────────────────────────────────────────────────── */
 .stats {
@@ -965,16 +995,12 @@ select.input {
 @media (max-width: 640px) {
     body { font-size: 15px; }
     .app { gap: 10px; padding-inline: calc(10px + var(--safe-l)) calc(10px + var(--safe-r)); }
-    .brand-sigil { width: 36px; height: 36px; }
-    .team-bank { grid-template-columns: minmax(0, 1fr) auto; padding: 10px 12px; border-radius: var(--radius); }
-    .team-bank-hint { display: none; }
-    .team-bank-controls { grid-column: 1 / -1; justify-content: stretch; }
-    .team-bank-btn { flex: 1; min-width: 0; }
     .players { gap: 8px; }
-    .dock { gap: 8px; }
-    .dock-btn span { display: none; }
-    .dock-btn { width: 50px; padding: 0; }
-    .dock-main { flex: 1; min-width: 0; }
+    .hud-setup { padding-left: 14px; gap: 8px; }
+    .hud-btn:not(.hud-keep) span { display: none; }
+    .hud-btn:not(.hud-keep) { width: 44px; padding: 0; }
+    .hud-done .hud-btn { width: auto; padding-inline: 16px; }
+    .hud-done .hud-btn span { display: inline; }
     .detail-grid { grid-template-columns: minmax(0, 1fr); }
     .field-row { grid-template-columns: minmax(0, 1fr); }
     .stats-top .btn-ghost span, .stats-back span { display: none; }
@@ -985,7 +1011,7 @@ select.input {
 }
 
 @media (max-height: 560px) and (orientation: landscape) {
-    .team-bank-hint, .game-meta .meta-dot, .game-meta span:not(.game-subtitle):not(.game-clock) { display: none; }
-    .team-bank { padding: 6px 12px; }
-    .dock-btn, .dock-main { min-height: 44px; }
+    .hud-round, .hud-team { width: 44px; height: 44px; }
+    .hud-team { width: auto; }
+    .hud-btn { min-height: 40px; }
 }
