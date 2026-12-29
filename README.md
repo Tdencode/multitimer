@@ -13,6 +13,7 @@ A touch-friendly web-based timer application designed for multiplayer board game
 - **21 Game Presets**: Scrabble, a plain chess clock, Brass, Ark Nova, Spirit Island, Twilight Imperium and more
 - **Players and Turn Order**: Rename, recolour, add, remove and drag to reorder (works on touch screens)
 - **Pick Who Goes First**: Before the game starts, tap any seat to make them the first player
+- **Tap to Pass or Jump**: Tap your own clock to pass to the next seat, or tap another player's clock to hand the turn straight to them
 - **Undo**: Ended a turn by mistake? Undo puts the clocks back
 - **Extra Time by Table Vote**: Give any player 1, 2, 5 or 10 more minutes of bank, behind a confirm step so it can't be tapped by accident
 - **Table Mode**: Flips the far side of the board so everyone round the table can read their clock

@@ -438,7 +438,7 @@ select.input {
 .player.is-active:active { transform: translateY(1px); box-shadow: 0 2px 0 color-mix(in srgb, var(--pc) 50%, #000), 0 12px 30px -14px color-mix(in srgb, var(--pc) 65%, transparent); }
 
 /* Choosing who goes first, before the game starts */
-.player.can-pick { cursor: pointer; }
+.player.can-pick, .player.can-jump { cursor: pointer; }
 .player.can-pick:hover { border-color: var(--pc); transform: translateY(-2px); }
 
 /* Next up */

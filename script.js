@@ -486,7 +486,15 @@ class BoardGameTimer {
             this.updateDisplay();
             return;
         }
-        if (!player.isActive) return;
+        // During the game, tapping someone else's clock hands the turn
+        // straight to them, for when the order changes or a tap was missed.
+        if (!player.isActive) {
+            if (!this.isRunning || player.isEliminated) return;
+            if (this.isUsingTeamBank) { this.toast('The team bank is running. Stop it to carry on.'); return; }
+            if (this.isPaused) this.resume();
+            this.endTurn(index);
+            return;
+        }
 
         if (!this.isRunning) this.startTimer();
         else if (this.isPaused) this.resume();
@@ -526,7 +534,9 @@ class BoardGameTimer {
         else this.pauseTimer();
     }
 
-    endTurn() {
+    // Ends the current turn. With a seat index, that player goes next
+    // instead of the next seat in order.
+    endTurn(toIndex) {
         if (!this.isTicking || this.isUsingTeamBank) return;
         // Bank any part-second so the turn's time is exact.
         this.tick();
@@ -543,7 +553,9 @@ class BoardGameTimer {
         const player = this.players[this.currentPlayerIndex];
         if (this.settings.enableTurnTime) player.turnTime = this.settings.turnTimeSeconds;
 
-        this.nextPlayer();
+        const target = this.players[toIndex];
+        if (target && !target.isEliminated && toIndex !== this.currentPlayerIndex) this.setActive(toIndex);
+        else this.nextPlayer();
         this.turnElapsed = 0;
         this.carry = 0;
         this.updateDisplay();
@@ -1422,7 +1434,9 @@ class BoardGameTimer {
             if (tile.chip.textContent !== chip) tile.chip.textContent = chip;
             if (tile.hint.textContent !== hint) tile.hint.textContent = hint;
 
-            tile.el.setAttribute('role', active || canPick ? 'button' : 'group');
+            const canJump = this.isRunning && !this.isFinished && !active && !p.isEliminated;
+            cls.toggle('can-jump', canJump);
+            tile.el.setAttribute('role', active || canPick || canJump ? 'button' : 'group');
             tile.el.tabIndex = active || canPick ? 0 : -1;
             tile.el.setAttribute('aria-label', `${p.name}, ${turnFirst ? `${formatClock(p.turnTime)} of turn time, ` : ''}${formatClock(p.bankTime)} in the bank${chip ? `, ${chip}` : ''}${hint ? `. ${hint}` : ''}`);
         });
