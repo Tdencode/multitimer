@@ -7,10 +7,13 @@ A touch-friendly web-based timer application designed for multiplayer board game
 - **2-12 Players**: Tiles size themselves to fill the screen, from a phone to a tablet in the middle of the table
 - **Per-Turn Timers**: Optional time limits for each turn that switch to bank time when expired
 - **Bank Time Management**: Individual time banks that only count down after per-turn time expires
-- **Team Bank Timer**: Shared time pool for rules clarifications and non-player activities
-- **19 Game Presets**: Brass, Ark Nova, Spirit Island, Twilight Imperium and more
+- **Clock-First Screen**: While a game runs, the screen is just the players' clocks plus a small pause and menu bar. Setup lives behind Setup before the game and the menu during it
+- **Two-Player Chess Clock**: With two players each half of the screen is one big clock, with the controls on the line between them
+- **Team Bank (optional)**: Shared time for rules and table talk. Off unless you set it in Setup, and hidden when it's empty
+- **21 Game Presets**: Scrabble, a plain chess clock, Brass, Ark Nova, Spirit Island, Twilight Imperium and more
 - **Players and Turn Order**: Rename, recolour, add, remove and drag to reorder (works on touch screens)
 - **Pick Who Goes First**: Before the game starts, tap any seat to make them the first player
+- **Tap to Pass or Jump**: Tap your own clock to pass to the next seat, or tap another player's clock to hand the turn straight to them
 - **Undo**: Ended a turn by mistake? Undo puts the clocks back
 - **Extra Time by Table Vote**: Give any player 1, 2, 5 or 10 more minutes of bank, behind a confirm step so it can't be tapped by accident
 - **Table Mode**: Flips the far side of the board so everyone round the table can read their clock
