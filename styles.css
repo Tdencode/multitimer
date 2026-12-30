@@ -267,13 +267,20 @@ select.input {
     display: grid;
     grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
     grid-auto-rows: minmax(var(--row-min, 150px), 1fr);
-    gap: 12px;
+    gap: var(--gap, 12px);
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
+    /* Only crowded tables on small screens scroll; keep that bar quiet. */
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
     padding: 6px 4px 10px;
     margin: -6px -4px -10px;
 }
+
+.players::-webkit-scrollbar { width: 6px; }
+.players::-webkit-scrollbar-track { background: transparent; }
+.players::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 99px; }
 
 .player {
     --pc: #888;
@@ -582,7 +589,6 @@ select.input {
 
 /* Two players stacked: the controls sit on the line between them */
 body.duel-stack .hud { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: calc(100% - 28px); animation: none; }
-body.duel-stack .players { gap: 72px; }
 body.duel-stack .hud-setup { width: min(100%, 560px); }
 
 /* ─── Game menu ─────────────────────────────────────────────────────────── */
@@ -957,7 +963,7 @@ button.menu-item:hover:not(:disabled) { background: var(--surface-raised); }
 
 /* ─── Motion ────────────────────────────────────────────────────────────── */
 @keyframes rise-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-@keyframes deal-in { from { opacity: 0; transform: translateY(18px) rotate(-1.5deg) scale(0.96); } to { opacity: 1; } }
+@keyframes deal-in { from { opacity: 0; transform: translateY(8px) scale(0.96); } to { opacity: 1; } }
 @keyframes pop-in { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; } }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes grow { from { transform: scaleY(0); } to { transform: none; } }
@@ -995,7 +1001,6 @@ button.menu-item:hover:not(:disabled) { background: var(--surface-raised); }
 @media (max-width: 640px) {
     body { font-size: 15px; }
     .app { gap: 10px; padding-inline: calc(10px + var(--safe-l)) calc(10px + var(--safe-r)); }
-    .players { gap: 8px; }
     .hud-setup { padding-left: 14px; gap: 8px; }
     .hud-btn:not(.hud-keep) span { display: none; }
     .hud-btn:not(.hud-keep) { width: 44px; padding: 0; }
