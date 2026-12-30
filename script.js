@@ -1251,14 +1251,21 @@ class BoardGameTimer {
     layoutPlayers() {
         const container = $('playersContainer');
         const n = this.players.length;
-        const W = container.clientWidth || window.innerWidth;
-        const H = container.clientHeight || window.innerHeight * 0.8;
-        const gap = n === 2 && H > W ? 72 : 12;
+        // Measure the space inside the container's padding, so the rows fill
+        // it exactly and no scroll bar appears.
+        const style = getComputedStyle(container);
+        const padX = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
+        const padY = (parseFloat(style.paddingTop) || 0) + (parseFloat(style.paddingBottom) || 0);
+        const W = (container.clientWidth || window.innerWidth) - padX;
+        const H = (container.clientHeight || window.innerHeight * 0.8) - padY;
+        const baseGap = window.innerWidth <= 640 ? 8 : 12;
         const table = this.prefs.tableMode;
 
         let best = { cols: 1, score: Infinity };
         for (let cols = 1; cols <= Math.min(n, 6); cols++) {
             const rows = Math.ceil(n / cols);
+            // Two players stacked leave a wider gap for the controls.
+            const gap = n === 2 && cols === 1 ? 72 : baseGap;
             const tileW = (W - gap * (cols - 1)) / cols;
             const tileH = (H - gap * (rows - 1)) / rows;
             let score = Math.abs(Math.log((tileW / Math.max(tileH, 1)) / 1.6));
@@ -1267,7 +1274,7 @@ class BoardGameTimer {
             if (tileW < 170) score += (170 - tileW) / 30;
             if (table && rows < 2) score += 3;
             if (table && rows === 2) score -= 0.4;
-            if (score < best.score) best = { cols, rows, tileW, tileH, score };
+            if (score < best.score) best = { cols, rows, tileW, tileH, gap, score };
         }
 
         const { cols, rows } = best;
@@ -1275,7 +1282,9 @@ class BoardGameTimer {
         const tileW = best.tileW;
         const duel = n === 2;
         container.style.setProperty('--cols', cols);
-        container.style.setProperty('--row-min', `${Math.max(120, Math.min(tileH, 1000))}px`);
+        container.style.setProperty('--gap', `${best.gap}px`);
+        // Round down so sub-pixel sizes can't push the last row out of view.
+        container.style.setProperty('--row-min', `${Math.floor(Math.max(120, Math.min(tileH, 1000))) - 1}px`);
         // As big as the tile allows: fit the widest clock text across the
         // tile, and leave room for the name and the line underneath.
         const chars = this.settings.bankTimeMinutes >= 60 ? 7 : 5;
